@@ -25,6 +25,11 @@ import { absensiRepository } from '@/features/absensi/absensi-storage'
 import { useAuditStore } from '@/features/audit/audit-store'
 import { useAuth } from '@/features/auth/AuthContext'
 import { isSupabaseConfigured } from '@/lib/supabase-client'
+import { subscribeLive } from '@/lib/live-sync'
+import { useLiveReload } from '@/lib/use-live-reload'
+
+const subscribeAttendanceCloud = (cb: () => void) =>
+  subscribeLive(['attendance_records'], cb)
 
 type AbsensiStoreValue = {
   records: AttendanceRecord[]
@@ -50,6 +55,10 @@ export function AbsensiProvider({ children }: { children: ReactNode }) {
   const [persistError, setPersistError] = useState<string | null>(null)
   const skipPersist = useRef(configured)
   const userIdRef = useRef(user?.id)
+  /** Save scheduled or in flight — a live reload must wait for it. */
+  const saveTimer = useRef<number | null>(null)
+  const saveInFlight = useRef(false)
+  const reloadQueued = useRef(false)
 
   useEffect(() => {
     userIdRef.current = user?.id
@@ -92,6 +101,8 @@ export function AbsensiProvider({ children }: { children: ReactNode }) {
     const uid = userIdRef.current
     if (configured && cloudOk && uid) {
       const handle = window.setTimeout(() => {
+        saveTimer.current = null
+        saveInFlight.current = true
         void saveAbsensiCloudForUser(uid, records)
           .then(() => setPersistError(null))
           .catch((e) => {
@@ -100,11 +111,46 @@ export function AbsensiProvider({ children }: { children: ReactNode }) {
               `${mapSupabaseError(e)} Disimpan lokal (cloud gagal).`,
             )
           })
+          .finally(() => {
+            saveInFlight.current = false
+            if (reloadQueued.current) {
+              reloadQueued.current = false
+              void reloadRef.current()
+            }
+          })
       }, 300)
-      return () => window.clearTimeout(handle)
+      saveTimer.current = handle
+      return () => {
+        window.clearTimeout(handle)
+        if (saveTimer.current === handle) saveTimer.current = null
+      }
     }
     absensiRepository.save({ version: 1, records })
   }, [configured, cloudOk, ready, records])
+
+  // Check-ins by other employees / edits by HR show up without a reload.
+  const reloadRef = useRef(async () => {})
+  reloadRef.current = async () => {
+    if (!configured) {
+      setRecords(absensiRepository.load().records)
+      return
+    }
+    if (!cloudOk) return
+    if (saveTimer.current != null || saveInFlight.current) {
+      reloadQueued.current = true
+      return
+    }
+    try {
+      const rows = await loadAbsensiCloud()
+      skipPersist.current = true
+      setRecords([...rows])
+    } catch (e) {
+      setPersistError(mapSupabaseError(e))
+    }
+  }
+  useLiveReload(configured ? subscribeAttendanceCloud : absensiRepository.subscribe, () => {
+    void reloadRef.current()
+  })
 
   const today = todayIsoDate()
   const todayMine = useMemo(() => {

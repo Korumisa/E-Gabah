@@ -26,6 +26,12 @@ import {
 } from '@/features/master/master-cloud'
 import { masterRepository } from '@/features/master/master-storage'
 import { isSupabaseConfigured } from '@/lib/supabase-client'
+import { ConflictError } from '@/lib/diff-save'
+import { subscribeLive } from '@/lib/live-sync'
+import { useLiveReload } from '@/lib/use-live-reload'
+
+const subscribeMasterCloud = (cb: () => void) =>
+  subscribeLive(['partners', 'products', 'profiles'], cb)
 
 type PartnerInput = Omit<MasterPartner, 'id' | 'kind'>
 type ProductInput = Omit<MasterProduct, 'id'>
@@ -89,6 +95,42 @@ export function MasterProvider({ children }: { children: ReactNode }) {
   const [persistError, setPersistError] = useState<string | null>(null)
   const skipPersist = useRef(configured)
 
+  /** Save scheduled or in flight — a live reload must wait for it. */
+  const saveTimer = useRef<number | null>(null)
+  const saveInFlight = useRef(false)
+  const reloadQueued = useRef(false)
+
+  const applySnapshot = useCallback(
+    (snap: {
+      suppliers: MasterPartner[]
+      customers: MasterPartner[]
+      products: MasterProduct[]
+      users: MasterUser[]
+    }) => {
+      setSuppliers([...snap.suppliers])
+      setCustomers([...snap.customers])
+      setProducts([...snap.products])
+      setUsers([...snap.users])
+    },
+    [],
+  )
+
+  const reloadFromCloud = useCallback(async () => {
+    if (saveTimer.current != null || saveInFlight.current) {
+      reloadQueued.current = true
+      return
+    }
+    try {
+      const snap = await loadMasterCloud()
+      skipPersist.current = true
+      applySnapshot(snap)
+      setPersistError(null)
+      setCloudReady(true)
+    } catch (e) {
+      setPersistError(mapSupabaseError(e))
+    }
+  }, [applySnapshot])
+
   useEffect(() => {
     if (!configured) return
     let cancelled = false
@@ -97,10 +139,7 @@ export function MasterProvider({ children }: { children: ReactNode }) {
         const snap = await loadMasterCloud()
         if (cancelled) return
         skipPersist.current = true
-        setSuppliers([...snap.suppliers])
-        setCustomers([...snap.customers])
-        setProducts([...snap.products])
-        setUsers([...snap.users])
+        applySnapshot(snap)
         setPersistError(null)
         setCloudReady(true)
       } catch (e) {
@@ -114,7 +153,13 @@ export function MasterProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true
     }
-  }, [configured])
+  }, [configured, applySnapshot])
+
+  // Another admin changed master data: refresh (cloud) or re-read (other tab).
+  useLiveReload(configured ? subscribeMasterCloud : masterRepository.subscribe, () => {
+    if (configured) void reloadFromCloud()
+    else applySnapshot(masterRepository.load())
+  })
 
   useEffect(() => {
     if (configured) {
@@ -124,14 +169,30 @@ export function MasterProvider({ children }: { children: ReactNode }) {
         return
       }
       const handle = window.setTimeout(() => {
+        saveTimer.current = null
+        saveInFlight.current = true
         void saveMasterCloud(snapshotOf(suppliers, customers, products, users))
           .then(() => setPersistError(null))
-          .catch((e) => setPersistError(mapSupabaseError(e)))
+          .catch((e) => {
+            setPersistError(mapSupabaseError(e))
+            if (e instanceof ConflictError) reloadQueued.current = true
+          })
+          .finally(() => {
+            saveInFlight.current = false
+            if (reloadQueued.current) {
+              reloadQueued.current = false
+              void reloadFromCloud()
+            }
+          })
       }, 300)
-      return () => window.clearTimeout(handle)
+      saveTimer.current = handle
+      return () => {
+        window.clearTimeout(handle)
+        if (saveTimer.current === handle) saveTimer.current = null
+      }
     }
     masterRepository.save(snapshotOf(suppliers, customers, products, users))
-  }, [suppliers, customers, products, users, cloudReady, configured])
+  }, [suppliers, customers, products, users, cloudReady, configured, reloadFromCloud])
 
   const assertMasterWritable = useCallback((): boolean => {
     if (configured && !cloudReady) {

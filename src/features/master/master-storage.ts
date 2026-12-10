@@ -67,6 +67,7 @@ export const masterRepository = {
   save(value: MasterSnapshot) {
     baseRepository.save(normalizeSnapshot(value))
   },
+  subscribe: baseRepository.subscribe,
 }
 
 export function lookupSupplier(id: string) {

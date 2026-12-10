@@ -12,6 +12,13 @@ import {
   type ProductRow,
   type ProfileRow,
 } from '@/features/master/master-db-map'
+import {
+  ConflictError,
+  diffSave,
+  fetchAllRows,
+  indexRows,
+  type Row,
+} from '@/lib/diff-save'
 
 export { authUserFromProfile }
 
@@ -24,6 +31,8 @@ export function mapSupabaseError(err: unknown): string {
     err && typeof err === 'object' && 'code' in err
       ? String((err as { code: unknown }).code)
       : ''
+  // Messages raised by our own triggers are already written for users.
+  if (/^(Periode terkunci|Audit log tidak boleh)/.test(msg)) return msg
   if (code === '42501' || /permission|row-level security/i.test(msg)) {
     return 'Akun ini tidak berhak mengubah data tersebut.'
   }
@@ -66,25 +75,30 @@ export async function loadProfileByUserId(userId: string): Promise<ProfileRow> {
   return data as ProfileRow
 }
 
+/** Server rows last seen, by id — saves are diffed against these. */
+const partnerBase = new Map<string, Row>()
+const productBase = new Map<string, Row>()
+
+function resetBase(target: Map<string, Row>, rows: Row[]) {
+  target.clear()
+  for (const [id, row] of indexRows(rows)) target.set(id, row)
+}
+
 export async function loadMasterCloud(): Promise<MasterSnapshot> {
-  const sb = getSupabase()
-  if (!sb) throw new Error('Supabase belum dikonfigurasi.')
-
-  const [partnersRes, productsRes, profilesRes] = await Promise.all([
-    sb.from('partners').select('*'),
-    sb.from('products').select('*'),
-    sb
-      .from('profiles')
-      .select('id, email, name, role, title, phone, branch, department, active'),
+  const [partnerData, productData, profileData] = await Promise.all([
+    fetchAllRows('partners'),
+    fetchAllRows('products'),
+    fetchAllRows(
+      'profiles',
+      'id, email, name, role, title, phone, branch, department, active',
+    ),
   ])
+  resetBase(partnerBase, partnerData)
+  resetBase(productBase, productData)
 
-  if (partnersRes.error) throw partnersRes.error
-  if (productsRes.error) throw productsRes.error
-  if (profilesRes.error) throw profilesRes.error
-
-  const partners = (partnersRes.data as PartnerRow[]).map(partnerFromRow)
-  const products = (productsRes.data as ProductRow[]).map(productFromRow)
-  const users = (profilesRes.data as ProfileRow[]).map(userFromProfile)
+  const partners = (partnerData as unknown as PartnerRow[]).map(partnerFromRow)
+  const products = (productData as unknown as ProductRow[]).map(productFromRow)
+  const users = (profileData as unknown as ProfileRow[]).map(userFromProfile)
 
   return {
     version: 1,
@@ -96,55 +110,20 @@ export async function loadMasterCloud(): Promise<MasterSnapshot> {
   }
 }
 
+/**
+ * Diff save: only rows this user added/changed/removed are written, so
+ * concurrent edits by other admins are not overwritten or deleted.
+ */
 export async function saveMasterCloud(snap: MasterSnapshot): Promise<void> {
-  const sb = getSupabase()
-  if (!sb) throw new Error('Supabase belum dikonfigurasi.')
+  const partnerRows = [...snap.suppliers, ...snap.customers].map(
+    partnerToRow,
+  ) as unknown as Row[]
+  const productRows = snap.products.map(productToRow) as unknown as Row[]
 
-  const partnerRows = [...snap.suppliers, ...snap.customers].map(partnerToRow)
-  const productRows = snap.products.map(productToRow)
-
-  if (partnerRows.length) {
-    const { error } = await sb.from('partners').upsert(partnerRows)
-    if (error) throw error
-  }
-  if (productRows.length) {
-    const { error } = await sb.from('products').upsert(productRows)
-    if (error) throw error
-  }
-
-  const { data: existingPartners, error: ep } = await sb
-    .from('partners')
-    .select('id')
-  if (ep) throw ep
-  const existingPartnerIds = (existingPartners ?? []).map((r) => r.id as string)
-  if (partnerRows.length === 0 && existingPartnerIds.length > 0) {
-    throw new Error(
-      'Menolak hapus semua partners — payload kosong sementara remote masih berisi data.',
-    )
-  }
-  const keepP = new Set(partnerRows.map((r) => r.id))
-  const dropP = existingPartnerIds.filter((id) => !keepP.has(id))
-  if (dropP.length) {
-    const { error } = await sb.from('partners').delete().in('id', dropP)
-    if (error) throw error
-  }
-
-  const { data: existingProducts, error: epr } = await sb
-    .from('products')
-    .select('id')
-  if (epr) throw epr
-  const existingProductIds = (existingProducts ?? []).map((r) => r.id as string)
-  if (productRows.length === 0 && existingProductIds.length > 0) {
-    throw new Error(
-      'Menolak hapus semua products — payload kosong sementara remote masih berisi data.',
-    )
-  }
-  const keepPr = new Set(productRows.map((r) => r.id))
-  const dropPr = existingProductIds.filter((id) => !keepPr.has(id))
-  if (dropPr.length) {
-    const { error } = await sb.from('products').delete().in('id', dropPr)
-    if (error) throw error
-  }
+  const p = await diffSave('partners', partnerRows, partnerBase)
+  const pr = await diffSave('products', productRows, productBase)
+  const conflicts = [...p.conflicts, ...pr.conflicts]
+  if (conflicts.length) throw new ConflictError('master', conflicts)
 }
 
 const UUID_RE =

@@ -5,12 +5,15 @@ import {
   setRelationalCache,
   wasRelationalHydrated,
 } from '@/lib/cloud-relational'
+import { subscribeLive } from '@/lib/live-sync'
 import type { OpsTableName } from '@/lib/ops-relational/types'
 
 type LocalRepo<TSnapshot extends object> = {
   load: () => TSnapshot
   save: (data: TSnapshot) => void
   clear: () => void
+  /** Fires when the data changed elsewhere (other user / tab). */
+  subscribe: (cb: () => void) => () => void
 }
 
 export type RelationalTableBind<TSnapshot extends object> = {
@@ -104,7 +107,9 @@ export function createRelationalBackedRepository<TSnapshot extends object>(optio
         }
 
         // Empty cloud must not wipe non-empty local — bootstrap to cloud once.
-        if (cloudRows === 0 && localRows > 0) {
+        // DEV only: in production `local` is usually just demo seed data,
+        // which must never be pushed into a real company database.
+        if (cloudRows === 0 && localRows > 0 && import.meta.env.DEV) {
           if (!bootstrappedGroups.has(groupKey)) {
             bootstrappedGroups.add(groupKey)
             const parts = project(base)
@@ -146,6 +151,10 @@ export function createRelationalBackedRepository<TSnapshot extends object>(optio
     },
     clear() {
       local.clear()
+    },
+    subscribe(cb: () => void) {
+      if (isRelationalEnabled()) return subscribeLive(tables, cb)
+      return local.subscribe(cb)
     },
   }
 }

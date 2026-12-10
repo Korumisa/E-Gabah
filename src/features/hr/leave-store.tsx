@@ -31,6 +31,10 @@ import {
 import { leaveRepository } from '@/features/hr/leave-storage'
 import type { ProofAttachment } from '@/features/workflow/proof'
 import { isSupabaseConfigured } from '@/lib/supabase-client'
+import { subscribeLive } from '@/lib/live-sync'
+import { useLiveReload } from '@/lib/use-live-reload'
+
+const subscribeLeaveCloud = (cb: () => void) => subscribeLive(['leave_requests'], cb)
 
 type LeaveStoreValue = {
   requests: LeaveRequest[]
@@ -112,6 +116,21 @@ export function LeaveProvider({ children }: { children: ReactNode }) {
     }
     leaveRepository.save({ version: 1, requests })
   }, [ready, requests])
+
+  // Requests filed by employees / decisions by HR appear without a reload.
+  useLiveReload(configured ? subscribeLeaveCloud : leaveRepository.subscribe, () => {
+    if (!configured) {
+      setRequests(leaveRepository.load().requests)
+      return
+    }
+    if (!cloudOk) return
+    void loadLeaveCloud()
+      .then((rows) => {
+        skipPersist.current = true
+        setRequests(rows)
+      })
+      .catch((e) => setPersistError(mapSupabaseError(e)))
+  })
 
   const year = new Date().getFullYear()
   const cutiUsed = user ? usedCutiDays(requests, user.id, year) : 0

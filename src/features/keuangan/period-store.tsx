@@ -31,10 +31,11 @@ import { mapSupabaseError } from '@/features/master/master-cloud'
 import { setCloudPersistError } from '@/lib/cloud-persist-bus'
 import {
   isRelationalEnabled,
-  setRelationalCache,
+  markRelationalServerState,
 } from '@/lib/cloud-relational'
 import { projectPeriod } from '@/lib/ops-relational/mappers/period'
 import { getSupabase } from '@/lib/supabase-client'
+import { useLiveReload } from '@/lib/use-live-reload'
 
 function nextLockId(): string {
   return `pl-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
@@ -55,8 +56,9 @@ function syncPeriodCache(
     updatedAt: new Date().toISOString(),
   }
   const parts = projectPeriod(snap)
-  setRelationalCache('period_locks', parts.period_locks ?? [])
-  setRelationalCache('period_unlock_requests', parts.period_unlock_requests ?? [])
+  // Called after a successful RPC: these rows are what the server now holds.
+  markRelationalServerState('period_locks', parts.period_locks ?? [])
+  markRelationalServerState('period_unlock_requests', parts.period_unlock_requests ?? [])
 }
 
 type PeriodStoreValue = {
@@ -123,6 +125,12 @@ export function PeriodProvider({ children }: { children: ReactNode }) {
       updatedAt: new Date().toISOString(),
     })
   }, [locks, unlockRequests])
+
+  useLiveReload(periodRepository.subscribe, () => {
+    const snap = periodRepository.load()
+    setLocks([...snap.locks])
+    setUnlockRequests([...snap.unlockRequests])
+  })
 
   const tryAddLock = useCallback(
     (

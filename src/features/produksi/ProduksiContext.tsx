@@ -42,6 +42,7 @@ import { produksiRepository } from '@/features/produksi/produksi-storage'
 import { stockKey } from '@/features/persediaan/persediaan-data'
 import { usePersediaanStore } from '@/features/persediaan/persediaan-store'
 import { publishSync } from '@/features/sync/sync-bus'
+import { useLiveReload } from '@/lib/use-live-reload'
 
 function roleAllowed(role: UserRole | undefined, allowed: UserRole[]): boolean {
   if (!role) return false
@@ -430,6 +431,13 @@ export function ProduksiProvider({ children }: { children: ReactNode }) {
       updatedAt: new Date().toISOString(),
     })
   }, [items, packRuns, lotCosts])
+
+  useLiveReload(produksiRepository.subscribe, () => {
+    const snap = produksiRepository.load()
+    setItems(snap.batches)
+    setPackRuns(snap.packRuns)
+    setLotCosts(snap.lotCosts)
+  })
 
   const batches = useMemo(
     () =>

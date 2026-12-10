@@ -16,6 +16,7 @@ import {
 } from '@/features/audit/audit-data'
 import { auditRepository } from '@/features/audit/audit-storage'
 import { publishSync } from '@/features/sync/sync-bus'
+import { useLiveReload } from '@/lib/use-live-reload'
 
 type AppendInput = {
   action: AuditAction
@@ -47,11 +48,15 @@ export function AuditProvider({ children }: { children: ReactNode }) {
     })
   }, [logs])
 
+  useLiveReload(auditRepository.subscribe, () => {
+    setLogs(auditRepository.load().logs)
+  })
+
   const appendAudit = useCallback(
     (input: AppendInput) => {
       setLogs((list) => {
         const entry: AuditLog = {
-          id: nextAuditId(list),
+          id: nextAuditId(),
           at: new Date().toISOString(),
           actor: user?.name ?? 'Sistem',
           action: input.action,

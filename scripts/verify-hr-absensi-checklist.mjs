@@ -101,7 +101,7 @@ const rows = []
       5,
       'Check-in requires geolocation',
       /readBrowserGeo/.test(store) &&
-        /Izinkan lokasi perangkat untuk check-in/.test(store),
+        /Izinkan lokasi perangkat untuk (check-in|absen masuk)/.test(store),
       'src/features/absensi/absensi-store.tsx',
     ),
   )
@@ -213,7 +213,7 @@ const rows = []
     check(
       15,
       'Payroll page plain description (no arrow workflow)',
-      /Susun draft gaji periode/.test(payroll) &&
+      /Susun draf(t)? gaji/.test(payroll) &&
         !/HR menyiapkan draft →/.test(payroll),
       'HrPayrollPage.tsx',
     ),
@@ -223,7 +223,7 @@ const rows = []
       16,
       'No Antrian persetujuan button; queue embedded when pending',
       !/Antrian persetujuan/.test(payroll) &&
-        /Menunggu approve Anda/.test(payroll),
+        /Menunggu (approve|persetujuan) Anda/.test(payroll),
       'HrPayrollPage.tsx',
     ),
   )

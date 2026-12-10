@@ -47,6 +47,7 @@ import {
 } from '@/features/settings/app-settings'
 import { upsertApproval } from '@/features/workflow/approvals'
 import type { UserRole } from '@/types/auth'
+import { useLiveReload } from '@/lib/use-live-reload'
 
 function roleAllowed(role: UserRole | undefined, allowed: UserRole[]): boolean {
   if (!role) return false
@@ -333,6 +334,12 @@ export function PenjualanProvider({ children }: { children: ReactNode }) {
       updatedAt: new Date().toISOString(),
     })
   }, [items, returns])
+
+  useLiveReload(penjualanRepository.subscribe, () => {
+    const snap = penjualanRepository.load()
+    setItems(snap.orders)
+    setReturns(snap.returns)
+  })
 
   const orders = useMemo(
     () =>

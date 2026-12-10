@@ -48,6 +48,7 @@ import {
   type PayableRow,
   type ReceivableRow,
 } from '@/features/keuangan/keuangan-data'
+import { useLiveReload } from '@/lib/use-live-reload'
 
 type AddCashInput = {
   direction: CashDirection
@@ -354,6 +355,22 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       updatedAt: new Date().toISOString(),
     })
   }, [accounts, accountMap, journals, failedPosts])
+
+  useLiveReload(keuanganRepository.subscribe, () => {
+    const snap = keuanganRepository.load()
+    setCashEntries([...snap.cashEntries])
+    setPayables([...snap.payables])
+    setReceivables([...snap.receivables])
+    setExpenses([...snap.expenses])
+  })
+
+  useLiveReload(glRepository.subscribe, () => {
+    const snap = normalizeGlSnapshot(glRepository.load())
+    setAccounts([...snap.accounts])
+    setAccountMapState({ ...snap.accountMap })
+    setJournals([...snap.journals])
+    setFailedPosts([...snap.failedPosts])
+  })
 
   const addCashEntry = useCallback(
     (input: AddCashInput): string | undefined => {

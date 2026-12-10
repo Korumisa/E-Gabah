@@ -10,6 +10,7 @@ import {
   clearCloudPersistError,
   subscribeCloudPersistError,
 } from '@/lib/cloud-persist-bus'
+import { startCloudLiveSync } from '@/lib/live-sync'
 import { hydrateOrgStructure } from '@/features/master/org-structure-cloud'
 import { hydrateAppSettings } from '@/features/settings/settings-cloud'
 
@@ -60,6 +61,12 @@ export function OpsCloudGate({ children }: { children: ReactNode }) {
     if (!enabled) return
     return subscribeCloudPersistError(setPersistError)
   }, [enabled])
+
+  // Changes by other users/roles stream in (Realtime + refresh on tab focus).
+  useEffect(() => {
+    if (!enabled || !ready) return
+    return startCloudLiveSync()
+  }, [enabled, ready])
 
   useEffect(() => {
     if (!enabled) return

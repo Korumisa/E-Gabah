@@ -14,6 +14,7 @@ import { bankRepository } from '@/features/keuangan/bank-storage'
 import { useFinanceStore } from '@/features/keuangan/finance-store'
 import { assertPeriodOpen } from '@/features/keuangan/period-gate'
 import type { JournalLine } from '@/features/keuangan/gl-data'
+import { useLiveReload } from '@/lib/use-live-reload'
 
 function nextSessionId(): string {
   return `bs-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
@@ -81,6 +82,12 @@ export function BankProvider({ children }: { children: ReactNode }) {
       updatedAt: new Date().toISOString(),
     })
   }, [sessions, lines])
+
+  useLiveReload(bankRepository.subscribe, () => {
+    const snap = bankRepository.load()
+    setSessions([...snap.sessions])
+    setLines([...snap.lines])
+  })
 
   const takenCashIdsForSession = useCallback(
     (sessionId: string): Set<string> => {

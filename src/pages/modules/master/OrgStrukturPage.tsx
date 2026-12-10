@@ -95,7 +95,7 @@ export function OrgStrukturPage() {
           ORG_LIST_META[row.kind].label.toLowerCase().includes(q)
         )
       })
-      .toSorted((a, b) => {
+      .sort((a, b) => {
         const byKind = a.kind.localeCompare(b.kind)
         if (byKind !== 0) return byKind
         return a.value.localeCompare(b.value, 'id')

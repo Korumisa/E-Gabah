@@ -78,7 +78,10 @@ export function assembleAudit(base: AuditSnapshot): AuditSnapshot | null {
 
   return {
     ...base,
-    logs: logs.map(logFromRow),
+    // Newest first, like the local list (server rows arrive ordered by id).
+    logs: logs
+      .map(logFromRow)
+      .sort((a, b) => (a.at === b.at ? b.id.localeCompare(a.id) : b.at.localeCompare(a.at))),
     updatedAt: new Date().toISOString(),
   }
 }

@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "smoketest": "npm run build && node scripts/smoke.mjs",
     "smoketest-no-compile": "node scripts/smoke.mjs",
-    "e2e:need-live": "node scripts/e2e-need-live.mjs"
+    "e2e:need-live": "node scripts/e2e-need-live.mjs",
+    "e2e:multi-role": "node scripts/multi-role-live.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",

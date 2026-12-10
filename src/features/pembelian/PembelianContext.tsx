@@ -57,6 +57,7 @@ import {
 import { upsertApproval } from '@/features/workflow/approvals'
 import { hasProof } from '@/features/workflow/proof'
 import type { UserRole } from '@/types/auth'
+import { useLiveReload } from '@/lib/use-live-reload'
 
 export type CreatePurchaseResult =
   | { ok: true; id: string }
@@ -350,6 +351,13 @@ export function PembelianProvider({ children }: { children: ReactNode }) {
       updatedAt: new Date().toISOString(),
     })
   }, [items, returns, lotQc])
+
+  useLiveReload(pembelianRepository.subscribe, () => {
+    const snap = pembelianRepository.load()
+    setItems(snap.purchases)
+    setReturns(snap.returns)
+    setLotQc(snap.lotQc)
+  })
 
   const purchases = useMemo(
     () =>

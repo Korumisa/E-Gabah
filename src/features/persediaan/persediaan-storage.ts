@@ -53,4 +53,5 @@ export const persediaanRepository = {
     base.save({ ...snapshot, updatedAt: new Date().toISOString() })
   },
   clear: base.clear,
+  subscribe: base.subscribe,
 }

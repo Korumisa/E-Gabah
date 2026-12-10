@@ -30,6 +30,12 @@ import { persediaanRepository } from '@/features/persediaan/persediaan-storage'
 import { assertPeriodOpen } from '@/features/keuangan/period-gate'
 import { todayIsoDate } from '@/features/keuangan/period-helpers'
 import { isSupabaseConfigured } from '@/lib/supabase-client'
+import { ConflictError } from '@/lib/diff-save'
+import { subscribeLive } from '@/lib/live-sync'
+import { useLiveReload } from '@/lib/use-live-reload'
+
+const subscribePersediaanCloud = (cb: () => void) =>
+  subscribeLive(['stock_balances', 'stock_movements', 'stock_corrections'], cb)
 
 type MovementInput = {
   type: MovementType
@@ -167,6 +173,36 @@ export function PersediaanProvider({ children }: { children: ReactNode }) {
   const [persistError, setPersistError] = useState<string | null>(null)
   const skipPersist = useRef(configured)
 
+  /** Save scheduled or in flight — a live reload must wait for it. */
+  const saveTimer = useRef<number | null>(null)
+  const saveInFlight = useRef(false)
+  const reloadQueued = useRef(false)
+
+  const applySnapshot = useCallback(
+    (snap: { stocks: StockRow[]; movements: MovementRow[]; corrections: CorrectionRow[] }) => {
+      setStocks([...snap.stocks])
+      setMovements([...snap.movements])
+      setCorrections([...snap.corrections])
+    },
+    [],
+  )
+
+  const reloadFromCloud = useCallback(async () => {
+    if (saveTimer.current != null || saveInFlight.current) {
+      reloadQueued.current = true
+      return
+    }
+    try {
+      const snap = await loadPersediaanCloud()
+      skipPersist.current = true
+      applySnapshot(snap)
+      setPersistError(null)
+      setCloudReady(true)
+    } catch (e) {
+      setPersistError(mapSupabaseError(e))
+    }
+  }, [applySnapshot])
+
   useEffect(() => {
     if (!configured) return
     let cancelled = false
@@ -175,9 +211,7 @@ export function PersediaanProvider({ children }: { children: ReactNode }) {
         const snap = await loadPersediaanCloud()
         if (cancelled) return
         skipPersist.current = true
-        setStocks([...snap.stocks])
-        setMovements([...snap.movements])
-        setCorrections([...snap.corrections])
+        applySnapshot(snap)
         setPersistError(null)
         setCloudReady(true)
       } catch (e) {
@@ -191,7 +225,16 @@ export function PersediaanProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true
     }
-  }, [configured])
+  }, [configured, applySnapshot])
+
+  // Stock moved by another role (pembelian, produksi, penjualan, gudang).
+  useLiveReload(
+    configured ? subscribePersediaanCloud : persediaanRepository.subscribe,
+    () => {
+      if (configured) void reloadFromCloud()
+      else applySnapshot(persediaanRepository.load())
+    },
+  )
 
   useEffect(() => {
     if (configured) {
@@ -208,23 +251,39 @@ export function PersediaanProvider({ children }: { children: ReactNode }) {
         cleanMovements.length !== movements.length ||
         cleanCorrections.length !== corrections.length
       ) {
-        skipPersist.current = true
+        // Re-render with clean rows; that pass saves them.
         setStocks(cleanStocks)
         setMovements(cleanMovements)
         setCorrections(cleanCorrections)
         return
       }
       const handle = window.setTimeout(() => {
+        saveTimer.current = null
+        saveInFlight.current = true
         void savePersediaanCloud(
           snapshotOf(cleanStocks, cleanMovements, cleanCorrections),
         )
           .then(() => setPersistError(null))
-          .catch((e) => setPersistError(mapSupabaseError(e)))
+          .catch((e) => {
+            setPersistError(mapSupabaseError(e))
+            if (e instanceof ConflictError) reloadQueued.current = true
+          })
+          .finally(() => {
+            saveInFlight.current = false
+            if (reloadQueued.current) {
+              reloadQueued.current = false
+              void reloadFromCloud()
+            }
+          })
       }, 300)
-      return () => window.clearTimeout(handle)
+      saveTimer.current = handle
+      return () => {
+        window.clearTimeout(handle)
+        if (saveTimer.current === handle) saveTimer.current = null
+      }
     }
     persediaanRepository.save(snapshotOf(stocks, movements, corrections))
-  }, [stocks, movements, corrections, cloudReady, configured])
+  }, [stocks, movements, corrections, cloudReady, configured, reloadFromCloud])
 
   const addMovement = useCallback(
     (input: MovementInput): string | undefined => {

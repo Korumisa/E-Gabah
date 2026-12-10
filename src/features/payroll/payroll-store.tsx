@@ -30,6 +30,7 @@ import {
   type ApprovalStamp,
 } from '@/features/workflow/approvals'
 import { hasProof, type ProofAttachment } from '@/features/workflow/proof'
+import { useLiveReload } from '@/lib/use-live-reload'
 
 type PayrollStoreValue = {
   runs: PayrollRun[]
@@ -157,6 +158,10 @@ export function PayrollProvider({ children }: { children: ReactNode }) {
       updatedAt: new Date().toISOString(),
     })
   }, [runs])
+
+  useLiveReload(payrollRepository.subscribe, () => {
+    setRuns(payrollRepository.load().runs)
+  })
 
   const createRun = useCallback(
     (period: string, lines: PayrollLine[], note: string) => {

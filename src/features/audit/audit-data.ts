@@ -34,10 +34,12 @@ export type AuditLog = {
   note?: string
 }
 
-export function nextAuditId(list: AuditLog[]): string {
-  const max = list.reduce((m, row) => {
-    const n = Number(String(row.id).replace(/\D/g, ''))
-    return Number.isFinite(n) ? Math.max(m, n) : m
-  }, 0)
-  return `AUD-${String(max + 1).padStart(4, '0')}`
+/**
+ * Unique without coordination: every role writes audit entries at the same
+ * time, so a "max + 1" counter would collide between users.
+ */
+export function nextAuditId(): string {
+  const time = Date.now().toString(36).toUpperCase()
+  const rand = Math.random().toString(36).slice(2, 6).toUpperCase().padEnd(4, '0')
+  return `AUD-${time}-${rand}`
 }

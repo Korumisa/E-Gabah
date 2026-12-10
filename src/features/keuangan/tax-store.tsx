@@ -16,6 +16,7 @@ import {
 } from '@/features/keuangan/tax-data'
 import { setExpenseTaxBridge } from '@/features/keuangan/finance-store'
 import { taxRepository } from '@/features/keuangan/tax-storage'
+import { useLiveReload } from '@/lib/use-live-reload'
 
 const INVOICE_SEQ_PAD = 6
 
@@ -80,6 +81,13 @@ export function TaxProvider({ children }: { children: ReactNode }) {
       updatedAt: new Date().toISOString(),
     })
   }, [settings, docs, invoices])
+
+  useLiveReload(taxRepository.subscribe, () => {
+    const snap = taxRepository.load()
+    setSettings({ ...snap.settings })
+    setDocs([...snap.docs])
+    setInvoices([...snap.invoices])
+  })
 
   const updateSettings = useCallback((patch: Partial<TaxSettings>) => {
     setSettings((prev) => ({ ...prev, ...patch }))

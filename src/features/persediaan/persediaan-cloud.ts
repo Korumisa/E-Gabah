@@ -1,4 +1,10 @@
-import { getSupabase } from '@/lib/supabase-client'
+import {
+  ConflictError,
+  diffSave,
+  fetchAllRows,
+  indexRows,
+  type Row,
+} from '@/lib/diff-save'
 import { mapSupabaseError } from '@/features/master/master-cloud'
 import type { PersediaanSnapshot } from '@/features/persediaan/persediaan-storage'
 import {
@@ -15,25 +21,36 @@ import {
 
 export { mapSupabaseError }
 
+type StockTable = 'stock_balances' | 'stock_movements' | 'stock_corrections'
+
+/** Server rows last seen, by id — saves are diffed against these. */
+const bases: Record<StockTable, Map<string, Row>> = {
+  stock_balances: new Map(),
+  stock_movements: new Map(),
+  stock_corrections: new Map(),
+}
+
+function resetBase(table: StockTable, rows: Row[]) {
+  const target = bases[table]
+  target.clear()
+  for (const [id, row] of indexRows(rows)) target.set(id, row)
+}
+
 export async function loadPersediaanCloud(): Promise<PersediaanSnapshot> {
-  const sb = getSupabase()
-  if (!sb) throw new Error('Supabase belum dikonfigurasi.')
-
-  const [stocksRes, movementsRes, correctionsRes] = await Promise.all([
-    sb.from('stock_balances').select('*'),
-    sb.from('stock_movements').select('*'),
-    sb.from('stock_corrections').select('*'),
+  const [stocks, movements, corrections] = await Promise.all([
+    fetchAllRows('stock_balances'),
+    fetchAllRows('stock_movements'),
+    fetchAllRows('stock_corrections'),
   ])
-
-  if (stocksRes.error) throw stocksRes.error
-  if (movementsRes.error) throw movementsRes.error
-  if (correctionsRes.error) throw correctionsRes.error
+  resetBase('stock_balances', stocks)
+  resetBase('stock_movements', movements)
+  resetBase('stock_corrections', corrections)
 
   return {
     version: 1,
-    stocks: (stocksRes.data as StockBalanceRow[]).map(stockFromRow),
-    movements: (movementsRes.data as StockMovementDbRow[]).map(movementFromRow),
-    corrections: (correctionsRes.data as StockCorrectionDbRow[]).map(
+    stocks: (stocks as unknown as StockBalanceRow[]).map(stockFromRow),
+    movements: (movements as unknown as StockMovementDbRow[]).map(movementFromRow),
+    corrections: (corrections as unknown as StockCorrectionDbRow[]).map(
       correctionFromRow,
     ),
     updatedAt: new Date().toISOString(),
@@ -71,49 +88,38 @@ function dedupeStockBalances(rows: StockBalanceRow[]): StockBalanceRow[] {
   return dedupeStocksBySkuLocation(rows)
 }
 
+/**
+ * Diff save: only rows this user added/changed/removed are written, so stock
+ * movements recorded by other roles at the same time are not deleted.
+ */
 async function syncCollection<T extends { id: string }>(
-  table: 'stock_balances' | 'stock_movements' | 'stock_corrections',
+  table: StockTable,
   rows: T[],
-): Promise<void> {
-  const sb = getSupabase()
-  if (!sb) throw new Error('Supabase belum dikonfigurasi.')
-
-  const unique = dedupeById(rows)
-
-  if (unique.length) {
-    const { error } = await sb.from(table).upsert(unique)
-    if (error) throw error
-  }
-
-  const { data: existing, error: listErr } = await sb.from(table).select('id')
-  if (listErr) throw listErr
-  const existingIds = (existing ?? []).map((r) => r.id as string)
-  if (unique.length === 0 && existingIds.length > 0) {
-    throw new Error(
-      `Menolak hapus semua baris ${table} — payload kosong sementara remote masih berisi data.`,
-    )
-  }
-  const keep = new Set(unique.map((r) => r.id))
-  const drop = existingIds.filter((id) => !keep.has(id))
-  if (drop.length) {
-    const { error } = await sb.from(table).delete().in('id', drop)
-    if (error) throw error
-  }
+): Promise<string[]> {
+  const { conflicts } = await diffSave(
+    table,
+    dedupeById(rows) as unknown as Row[],
+    bases[table],
+  )
+  return conflicts
 }
 
 export async function savePersediaanCloud(
   snap: PersediaanSnapshot,
 ): Promise<void> {
-  await syncCollection(
-    'stock_balances',
-    dedupeStockBalances(snap.stocks.map(stockToRow)),
-  )
-  await syncCollection(
-    'stock_movements',
-    dedupeById(snap.movements.map(movementToRow)),
-  )
-  await syncCollection(
-    'stock_corrections',
-    dedupeById(snap.corrections.map(correctionToRow)),
-  )
+  const conflicts = [
+    ...(await syncCollection(
+      'stock_balances',
+      dedupeStockBalances(snap.stocks.map(stockToRow)),
+    )),
+    ...(await syncCollection(
+      'stock_movements',
+      dedupeById(snap.movements.map(movementToRow)),
+    )),
+    ...(await syncCollection(
+      'stock_corrections',
+      dedupeById(snap.corrections.map(correctionToRow)),
+    )),
+  ]
+  if (conflicts.length) throw new ConflictError('persediaan', conflicts)
 }
