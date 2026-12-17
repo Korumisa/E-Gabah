@@ -230,7 +230,7 @@ export function MfaSettingsCard({ notify }: MfaSettingsCardProps) {
                   type="button"
                   disabled={busy}
                   onClick={() => void cancelEnroll()}
-                  className="h-10 rounded-xl border border-line px-3.5 text-[13px] font-medium text-ink transition hover:bg-white disabled:opacity-50"
+                  className="h-10 rounded-xl border border-line px-3.5 text-[13px] font-medium text-ink transition hover:bg-surface disabled:opacity-50"
                 >
                   Batal
                 </button>

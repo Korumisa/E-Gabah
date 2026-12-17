@@ -18,7 +18,7 @@ export function AppShell({ title, subtitle }: AppShellProps) {
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-surface">
+    <div className="flex h-dvh overflow-hidden bg-surface">
       {mobileNavOpen ? (
         <button
           type="button"

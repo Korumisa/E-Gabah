@@ -557,13 +557,7 @@ export function nextUserId(role: UserRole, list: MasterUser[]): string {
   return `${base}-${i}`
 }
 
-export function formatIdr(value: number): string {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(value)
-}
+export { formatRupiah as formatIdr } from '@/lib/format-number'
 
 export function buildMitraStats(partners: MasterPartner[]) {
   const suppliers = partners.filter((p) => p.kind === 'supplier')

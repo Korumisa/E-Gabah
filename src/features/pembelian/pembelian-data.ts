@@ -1,3 +1,5 @@
+import { isOverdue } from '@/lib/display-date'
+import { formatNumber } from '@/lib/format-number'
 import type { PpnRate, PriceMode, TaxSnapshotFields } from '@/features/keuangan/tax-data'
 import { lookupSupplier } from '@/features/master/master-storage'
 import { readAppSettings } from '@/features/settings/app-settings'
@@ -211,9 +213,7 @@ export const DEFAULT_PRICE: Record<GrainType, number> = {
   GKG: 8200,
 }
 
-export const TARA_PER_SACK = 1 // kg
 export const PAYMENT_TERM_DAYS = 7
-export const VARIANCE_TOLERANCE = 3 // %
 /** Potongan harga Rp/kg per 1% kadar air di atas standar */
 export const MOISTURE_PRICE_CUT_PER_PCT = 50
 
@@ -303,15 +303,11 @@ export type PurchaseReceiveTax = PurchasePostTax & {
   supplierFakturNo?: string
 }
 
-/** Tax settings first, then app finance.ppnRate, then 11% exclusive. */
+/** Tarif dari Pengaturan › Keuangan, cara hitung dari pengaturan pajak. */
 export function resolvePurchaseTaxDefaults(settings: {
-  defaultRate?: number
   defaultPriceMode?: string
 }): PurchasePostTax {
-  const stored = settings.defaultRate
-  const appRate = readAppSettings().finance.ppnRate
-  const raw = stored === 0 || stored === 11 ? stored : appRate
-  const ppnRate: PpnRate = raw === 0 ? 0 : 11
+  const ppnRate: PpnRate = readAppSettings().finance.ppnRate === 0 ? 0 : 11
   const priceMode: PriceMode =
     settings.defaultPriceMode === 'inclusive' ? 'inclusive' : 'exclusive'
   return { ppnRate, priceMode }
@@ -354,7 +350,7 @@ export function summarize(p: Purchase, today = todayIso()): PurchaseSummary {
   let payment: PaymentStatus | null = null
   if (received) {
     if (outstanding === 0) payment = 'lunas'
-    else if (p.dueDate && p.dueDate < today) payment = 'terlambat'
+    else if (isOverdue(p.dueDate, today)) payment = 'terlambat'
     else payment = paid > 0 ? 'sebagian' : 'belum'
   }
 
@@ -443,28 +439,15 @@ export const INITIAL_PURCHASES: Purchase[] = SEED.map((s, idx) => {
   }
 })
 
-const numberFmt = new Intl.NumberFormat('id-ID')
-
-export function formatNumber(value: number): string {
-  return numberFmt.format(value)
-}
+export {
+  formatNumber,
+  formatPercent,
+  formatRupiah,
+  formatRupiahShort,
+} from '@/lib/format-number'
 
 export function formatKg(value: number): string {
-  return `${numberFmt.format(value)} kg`
-}
-
-export function formatRupiah(value: number): string {
-  return `Rp ${numberFmt.format(Math.round(value))}`
-}
-
-export function formatRupiahShort(value: number): string {
-  if (value >= 1_000_000_000) return `Rp ${(value / 1_000_000_000).toFixed(1).replace('.', ',')} M`
-  if (value >= 1_000_000) return `Rp ${(value / 1_000_000).toFixed(1).replace('.', ',')} jt`
-  return formatRupiah(value)
-}
-
-export function formatPercent(value: number): string {
-  return `${value.toFixed(1).replace('.', ',')}%`
+  return `${formatNumber(value)} kg`
 }
 
 export {

@@ -342,7 +342,7 @@ export function CoaPage() {
               sort={sort}
               onSort={handleSort}
             />
-            <FinanceTh align="center" className="w-36">
+            <FinanceTh className="w-36">
               Aksi
             </FinanceTh>
           </FinanceThead>
@@ -376,8 +376,8 @@ export function CoaPage() {
                       ) : null}
                     </div>
                   </FinanceTd>
-                  <FinanceTd align="center">
-                    <div className="flex flex-wrap items-center justify-center gap-1">
+                  <FinanceTd>
+                    <div className="-ml-2 flex items-center gap-1 whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => openEdit(row)}
@@ -454,7 +454,7 @@ export function CoaPage() {
               onChange={(e) => setForm((f) => ({ ...f, code: e.target.value }))}
             />
             {codeLocked ? (
-              <p className="text-[11px] text-muted">
+              <p className="text-[12px] text-muted">
                 Kode tidak bisa diubah karena akun sudah dipakai di jurnal.
               </p>
             ) : null}
@@ -485,7 +485,7 @@ export function CoaPage() {
                     {
                       value: 'no',
                       label: 'Tidak',
-                      description: 'Header / grouping saja',
+                      description: 'Hanya judul kelompok',
                     },
                   ]}
                   onChange={(v) =>

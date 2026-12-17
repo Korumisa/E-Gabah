@@ -1,3 +1,4 @@
+import { formatPeriod } from '@/lib/display-date'
 import { useMemo, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { FinanceFilterBar } from '@/components/keuangan/FinanceFilterBar'
@@ -130,11 +131,11 @@ export function HrPayrollPage() {
 
   function onCreate() {
     if (user?.role !== 'hr' && user?.role !== 'admin') {
-      setToast('Hanya HR yang menyiapkan draft gaji')
+      setToast('Hanya HR yang menyiapkan draf gaji')
       return
     }
     const id = createRun(period, seedLines(), '')
-    setToast(`Draft ${id} dibuat`)
+    setToast(`Draf ${id} dibuat`)
     navigate(`/app/keuangan/payroll?dok=${encodeURIComponent(id)}`)
   }
 
@@ -156,7 +157,7 @@ export function HrPayrollPage() {
               <FinanceListCard
                 key={run.id}
                 title={run.id}
-                subtitle={run.period}
+                subtitle={formatPeriod(run.period)}
                 badges={
                   <StatusPill
                     label={PAYROLL_STATUS_LABEL[run.status]}
@@ -191,7 +192,7 @@ export function HrPayrollPage() {
                     </button>
                     <Link
                       to={`/app/keuangan/payroll?dok=${encodeURIComponent(run.id)}`}
-                      className="text-[12px] font-medium text-brand-800 hover:underline"
+                      className="inline-flex rounded-lg border border-line px-2.5 py-1 text-[13px] font-medium text-brand-800 transition hover:border-brand-300 hover:bg-brand-50"
                     >
                       Detail
                     </Link>
@@ -220,7 +221,7 @@ export function HrPayrollPage() {
                     {run.id}
                   </FinanceTd>
                   <FinanceTd mono muted>
-                    {run.period}
+                    {formatPeriod(run.period)}
                   </FinanceTd>
                   <FinanceTd mono className="font-medium whitespace-nowrap">
                     {formatIdr(runTotal(run))}
@@ -235,7 +236,7 @@ export function HrPayrollPage() {
                     <div className="inline-flex items-center justify-center gap-2">
                       <button
                         type="button"
-                        className="text-[12px] font-medium text-brand-800 hover:underline"
+                        className="inline-flex rounded-lg border border-line px-2.5 py-1 text-[13px] font-medium text-brand-800 transition hover:border-brand-300 hover:bg-brand-50"
                         onClick={() => {
                           const err =
                             user.role === 'hr'
@@ -258,7 +259,7 @@ export function HrPayrollPage() {
                       </button>
                       <Link
                         to={`/app/keuangan/payroll?dok=${encodeURIComponent(run.id)}`}
-                        className="text-[12px] font-medium text-brand-800 hover:underline"
+                        className="inline-flex rounded-lg border border-line px-2.5 py-1 text-[13px] font-medium text-brand-800 transition hover:border-brand-300 hover:bg-brand-50"
                       >
                         Detail
                       </Link>
@@ -301,14 +302,14 @@ export function HrPayrollPage() {
             setStatusFilter(v)
             setPage(1)
           }}
-          actionLabel="+ Draft gaji"
+          actionLabel="+ Draf gaji"
           onAction={onCreate}
         />
 
         <div className="mb-3.5 w-40">
           <TextField
             id="hr-payroll-period"
-            label="Periode draft"
+            label="Periode draf"
             type="month"
             value={period}
             onChange={(e) => setPeriod(e.target.value)}
@@ -325,7 +326,7 @@ export function HrPayrollPage() {
                 <FinanceListCard
                   key={run.id}
                   title={run.id}
-                  subtitle={run.period}
+                  subtitle={formatPeriod(run.period)}
                   badges={
                     <StatusPill
                       label={PAYROLL_STATUS_LABEL[run.status]}
@@ -337,7 +338,7 @@ export function HrPayrollPage() {
                     <div className="flex flex-col gap-1">
                       <Link
                         to={`/app/keuangan/payroll?dok=${encodeURIComponent(run.id)}`}
-                        className="text-[12px] font-medium text-brand-800 hover:underline"
+                        className="inline-flex rounded-lg border border-line px-2.5 py-1 text-[13px] font-medium text-brand-800 transition hover:border-brand-300 hover:bg-brand-50"
                       >
                         Buka
                       </Link>
@@ -395,7 +396,7 @@ export function HrPayrollPage() {
               <FinanceEmptyRow
                 colSpan={6}
                 message="Belum ada run payroll."
-                actionLabel="+ Draft gaji"
+                actionLabel="+ Draf gaji"
                 onAction={onCreate}
               />
             ) : (
@@ -408,7 +409,7 @@ export function HrPayrollPage() {
                     {run.id}
                   </FinanceTd>
                   <FinanceTd mono muted>
-                    {run.period}
+                    {formatPeriod(run.period)}
                   </FinanceTd>
                   <FinanceTd mono className="font-medium whitespace-nowrap">
                     {formatIdr(runTotal(run))}
@@ -423,14 +424,14 @@ export function HrPayrollPage() {
                     <div className="inline-flex items-center justify-center gap-2">
                       <Link
                         to={`/app/keuangan/payroll?dok=${encodeURIComponent(run.id)}`}
-                        className="text-[12px] font-medium text-brand-800 hover:underline"
+                        className="inline-flex rounded-lg border border-line px-2.5 py-1 text-[13px] font-medium text-brand-800 transition hover:border-brand-300 hover:bg-brand-50"
                       >
                         Buka
                       </Link>
                       {run.status === 'draft' && user.role === 'hr' ? (
                         <button
                           type="button"
-                          className="text-[12px] font-medium text-brand-800 hover:underline"
+                          className="inline-flex rounded-lg border border-line px-2.5 py-1 text-[13px] font-medium text-brand-800 transition hover:border-brand-300 hover:bg-brand-50"
                           onClick={() => {
                             const err = submitForApproval(run.id)
                             setToast(err ?? 'Diajukan ke antrian HR')

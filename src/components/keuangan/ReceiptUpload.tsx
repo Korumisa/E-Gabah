@@ -124,7 +124,7 @@ export function ReceiptUpload({
     <div>
       <p className="mb-1.5 text-[13px] font-medium text-ink">
         {label}
-        {requiredMark ? <span className="ml-0.5 text-brand-600">*</span> : null}
+        {requiredMark ? <span className="ml-0.5 text-brand-800">*</span> : null}
       </p>
 
       {value ? (
@@ -139,14 +139,14 @@ export function ReceiptUpload({
             </div>
           ) : (
             <div className="flex items-center gap-3 px-3.5 py-3">
-              <span className="flex size-10 items-center justify-center rounded-xl bg-brand-100 text-[11px] font-semibold text-brand-800">
+              <span className="flex size-10 items-center justify-center rounded-xl bg-brand-100 text-[12px] font-semibold text-brand-800">
                 PDF
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[13px] font-medium text-ink">
                   {value.name}
                 </p>
-                <p className="font-mono text-[11px] text-muted">
+                <p className="font-mono text-[12px] text-muted">
                   {(value.size / 1024).toFixed(0)} KB
                   {value.url ? ' · cloud' : ''}
                 </p>
@@ -196,7 +196,7 @@ export function ReceiptUpload({
             <UploadIcon />
           </span>
           <p className="text-[13px] font-medium text-ink">Lampirkan bukti</p>
-          <p className="mt-0.5 text-[11px] text-muted">{hint}</p>
+          <p className="mt-0.5 text-[12px] text-muted">{hint}</p>
           <div className="mt-3 flex flex-wrap justify-center gap-2">
             <button
               type="button"
@@ -209,7 +209,7 @@ export function ReceiptUpload({
             <button
               type="button"
               onClick={() => galleryRef.current?.click()}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-white px-3 text-[12px] font-medium text-ink transition hover:bg-brand-50"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-panel px-3 text-[12px] font-medium text-ink transition hover:bg-brand-50"
             >
               <GalleryIcon />
               Dari galeri

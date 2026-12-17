@@ -37,7 +37,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
           ].join(' ')}
         >
           {label}
-          {requiredMark ? <span className="ml-0.5 text-brand-600">*</span> : null}
+          {requiredMark ? <span className="ml-0.5 text-brand-800">*</span> : null}
         </label>
         <div
           className={[

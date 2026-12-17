@@ -1,3 +1,4 @@
+import { formatDisplayDate } from '@/lib/display-date'
 import { useEffect, useMemo, useState } from 'react'
 import { FinanceFilterBar } from '@/components/keuangan/FinanceFilterBar'
 import {
@@ -220,12 +221,12 @@ export function KasPage() {
           label: entry.direction === 'in' ? 'Kas masuk' : 'Kas keluar',
           value: `${entry.direction === 'in' ? '+' : '−'}${formatIdr(entry.amount)}`,
         },
-        { label: 'Tanggal', value: entry.date },
+        { label: 'Tanggal', value: formatDisplayDate(entry.date) },
         { label: 'Kategori', value: entry.category },
         { label: 'Keterangan', value: entry.description },
         { label: 'Saldo setelah', value: formatIdr(entry.balance) },
         { label: 'Dicatat oleh', value: entry.actor },
-        { label: 'Struk', value: entry.receiptName ?? ',' },
+        { label: 'Struk', value: entry.receiptName ?? '—' },
       ],
       { subtitle: entry.description, module: 'Keuangan · Kas' },
     )
@@ -298,7 +299,7 @@ export function KasPage() {
                     />
                   }
                   facts={[
-                    { label: 'Tanggal', value: row.date },
+                    { label: 'Tanggal', value: formatDisplayDate(row.date) },
                     { label: 'Kategori', value: row.category },
                     {
                       label: 'Jumlah',
@@ -340,12 +341,14 @@ export function KasPage() {
             />
             <FinanceSortTh
               label="Jumlah"
+              align="right"
               sortKey="amount"
               sort={sort}
               onSort={handleSort}
             />
             <FinanceSortTh
               label="Saldo"
+              align="right"
               sortKey="balance"
               sort={sort}
               onSort={handleSort}
@@ -356,7 +359,7 @@ export function KasPage() {
               sort={sort}
               onSort={handleSort}
             />
-            <FinanceTh align="center" className="w-28">
+            <FinanceTh className="w-28">
               Aksi
             </FinanceTh>
           </FinanceThead>
@@ -382,15 +385,15 @@ export function KasPage() {
                   </FinanceTd>
                   <FinanceTd mono className="font-medium">
                     {row.reference}
-                    <span className="mt-0.5 block font-sans text-[11px] font-normal text-muted">
+                    <span className="mt-0.5 block font-sans text-[12px] font-normal text-muted">
                       {row.category}
                     </span>
                   </FinanceTd>
-                  <FinanceTd className="max-w-[200px] truncate">
+                  <FinanceTd className="max-w-[200px] truncate" title={row.description}>
                     {row.description}
                   </FinanceTd>
                   <FinanceTd mono muted>
-                    {row.date}
+                    {formatDisplayDate(row.date)}
                   </FinanceTd>
                   <FinanceTd>
                     <StatusPill
@@ -400,6 +403,7 @@ export function KasPage() {
                   </FinanceTd>
                   <FinanceTd
                     mono
+                    align="right"
                     className={[
                       'font-medium whitespace-nowrap',
                       row.direction === 'in'
@@ -410,14 +414,14 @@ export function KasPage() {
                     {row.direction === 'in' ? '+' : '−'}
                     {formatIdr(row.amount)}
                   </FinanceTd>
-                  <FinanceTd mono className="whitespace-nowrap">
+                  <FinanceTd mono align="right" className="whitespace-nowrap">
                     {formatIdr(row.balance)}
                   </FinanceTd>
                   <FinanceTd>
                     <ActorCell name={row.actor} />
                   </FinanceTd>
-                  <FinanceTd align="center">
-                    <div className="inline-flex items-center justify-center gap-0.5">
+                  <FinanceTd>
+                    <div className="-ml-2 flex items-center gap-1 whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => setDetail(row)}
@@ -516,7 +520,7 @@ export function KasPage() {
               }
             />
             {parseIdrInput(form.amount) > 0 ? (
-              <p className="font-mono text-[11px] text-muted">
+              <p className="font-mono text-[12px] text-muted">
                 = {formatIdr(parseIdrInput(form.amount))}
               </p>
             ) : null}
@@ -587,7 +591,7 @@ function KasDetailDrawer({
       open
       onClose={onClose}
       title={entry.reference}
-      subtitle={entry.date}
+      subtitle={formatDisplayDate(entry.date)}
       badge={
         <StatusPill
           label={isIn ? 'Masuk' : 'Keluar'}
@@ -632,7 +636,7 @@ function KasDetailDrawer({
         <DrawerFacts
           items={[
             ['Referensi', entry.reference],
-            ['Tanggal', entry.date],
+            ['Tanggal', formatDisplayDate(entry.date)],
             ['Kategori', entry.category],
             ['Arah', isIn ? 'Masuk' : 'Keluar'],
             ['Jumlah', formatIdr(entry.amount)],
@@ -644,7 +648,7 @@ function KasDetailDrawer({
       <DrawerSection label="Bukti">
         {entry.receiptName ? (
           <div className="rounded-xl border border-brand-200 bg-brand-50/70 px-3 py-2.5">
-            <p className="text-[11px] text-muted">Lampiran struk</p>
+            <p className="text-[12px] text-muted">Lampiran struk</p>
             <p className="num mt-1 truncate text-[13px] font-medium text-brand-900">
               {entry.receiptName}
             </p>

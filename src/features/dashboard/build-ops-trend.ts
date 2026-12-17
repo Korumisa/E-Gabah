@@ -148,9 +148,9 @@ export function buildOpsTrend(input: {
     unit: 'jt Rp',
     labels: buckets.map((b) => b.label),
     series: [
-      { name: 'Beli', color: '#3f7d2e', values: beli.map(toJt) },
-      { name: 'Jual', color: '#1a4d36', values: jual.map(toJt) },
-      { name: 'Kas masuk', color: '#2a7a58', values: kasIn.map(toJt) },
+      { name: 'Beli', color: '#d08a1e', values: beli.map(toJt) },
+      { name: 'Jual', color: 'var(--color-brand-700)', values: jual.map(toJt) },
+      { name: 'Kas masuk', color: '#3b82b8', values: kasIn.map(toJt) },
     ],
   }
 }

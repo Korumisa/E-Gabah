@@ -1,3 +1,4 @@
+import { formatRupiah } from '@/lib/format-number'
 import {
   createContext,
   useCallback,
@@ -491,7 +492,7 @@ export function PenjualanProvider({ children }: { children: ReactNode }) {
           if (openAr + total > limit) {
             return {
               ok: false,
-              error: `Melebihi limit kredit (${limit.toLocaleString('id-ID')}). Outstanding ${openAr.toLocaleString('id-ID')}`,
+              error: `Melebihi limit kredit (${formatRupiah(limit)}). Piutang berjalan ${formatRupiah(openAr)}`,
             }
           }
         }
@@ -688,7 +689,7 @@ export function PenjualanProvider({ children }: { children: ReactNode }) {
         const existing = returns.find((r) => r.id === input.id)
         if (!existing) return 'Dokumen retur tidak ditemukan.'
         if (existing.stage !== 'draft' && existing.stage !== 'ditolak') {
-          return 'Hanya retur draft atau ditolak yang dapat diubah.'
+          return 'Hanya retur draf atau ditolak yang dapat diubah.'
         }
         setReturns((list) =>
           list.map((r) =>
@@ -747,7 +748,7 @@ export function PenjualanProvider({ children }: { children: ReactNode }) {
       const current = returns.find((r) => r.id === id)
       if (!current) return 'Dokumen retur tidak ditemukan.'
       if (current.stage !== 'draft') {
-        return 'Hanya draft yang dapat diajukan.'
+        return 'Hanya draf yang dapat diajukan.'
       }
       const order = items.find((o) => o.id === current.orderId)
       if (!order) return 'Order penjualan tidak ditemukan.'

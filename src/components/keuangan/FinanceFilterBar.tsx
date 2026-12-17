@@ -190,7 +190,7 @@ function DateRangeDropdown({
         >
           <div className="space-y-2">
             <label className="block">
-              <span className="mb-1 block text-[10px] font-medium tracking-wide text-muted uppercase">
+              <span className="mb-1 block text-[12px] font-medium text-muted">
                 Dari
               </span>
               <input
@@ -201,7 +201,7 @@ function DateRangeDropdown({
               />
             </label>
             <label className="block">
-              <span className="mb-1 block text-[10px] font-medium tracking-wide text-muted uppercase">
+              <span className="mb-1 block text-[12px] font-medium text-muted">
                 Sampai
               </span>
               <input
@@ -260,7 +260,7 @@ export function FinanceFilterBar<T extends string, S extends string = never>({
   return (
     <div className="mb-3 flex flex-col gap-2 lg:mb-3.5 lg:flex-row lg:items-center">
       <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-        <label className="relative block min-w-0 w-full flex-1 basis-[12rem]">
+        <label className="relative block w-full min-w-0 sm:flex-1 sm:basis-[12rem]">
           <span className="sr-only">Cari</span>
           <svg
             viewBox="0 0 24 24"
@@ -311,7 +311,12 @@ export function FinanceFilterBar<T extends string, S extends string = never>({
           ) : null}
 
           {hasDates ? (
-            <div className="col-span-2 min-w-0 md:col-span-1 md:w-[11rem]">
+            <div
+              className={[
+                'min-w-0 md:w-[11rem]',
+                hasSecondary ? 'col-span-2 md:col-span-1' : '',
+              ].join(' ')}
+            >
               <DateRangeDropdown
                 dateFrom={dateFrom ?? ''}
                 dateTo={dateTo ?? ''}

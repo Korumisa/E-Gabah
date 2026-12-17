@@ -210,29 +210,29 @@ export function AbsensiPage() {
 
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-line bg-surface/60 px-3.5 py-3">
-              <p className="text-[11px] text-muted">Masuk</p>
+              <p className="text-[12px] text-muted">Masuk</p>
               <p className="num mt-1 text-[20px] font-semibold text-ink">
                 {formatClock(todayMine?.checkIn)}
               </p>
-              <p className="mt-1 text-[11px] text-muted">
+              <p className="mt-1 text-[12px] text-muted">
                 {hasGeo(todayMine?.checkInGeo)
                   ? `${todayMine!.checkInGeo!.lat.toFixed(4)}, ${todayMine!.checkInGeo!.lng.toFixed(4)}`
                   : 'Lokasi belum ada'}
               </p>
             </div>
             <div className="rounded-xl border border-line bg-surface/60 px-3.5 py-3">
-              <p className="text-[11px] text-muted">Keluar</p>
+              <p className="text-[12px] text-muted">Keluar</p>
               <p className="num mt-1 text-[20px] font-semibold text-ink">
                 {formatClock(todayMine?.checkOut)}
               </p>
-              <p className="mt-1 text-[11px] text-muted">
+              <p className="mt-1 text-[12px] text-muted">
                 {hasGeo(todayMine?.checkOutGeo)
                   ? `${todayMine!.checkOutGeo!.lat.toFixed(4)}, ${todayMine!.checkOutGeo!.lng.toFixed(4)}`
                   : 'Lokasi belum ada'}
               </p>
             </div>
             <div className="rounded-xl border border-line bg-surface/60 px-3.5 py-3">
-              <p className="text-[11px] text-muted">Status</p>
+              <p className="text-[12px] text-muted">Status</p>
               <div className="mt-2">
                 {todayMine ? (
                   <StatusPill

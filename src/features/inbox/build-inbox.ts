@@ -1,3 +1,5 @@
+import { formatPeriod, formatDisplayDate } from '@/lib/display-date'
+import { formatRupiah } from '@/lib/format-number'
 import type { InboxItem } from '@/features/inbox/inbox-data'
 import type { UnlockRequest } from '@/features/keuangan/period-data'
 import type { PeriodLock } from '@/features/keuangan/period-data'
@@ -49,7 +51,7 @@ export function buildInbox(src: InboxSources): InboxItem[] {
       actorRoles: actors,
       details: [
         `Order: ${r.orderId}`,
-        `Alasan: ${r.reason || ','}`,
+        `Alasan: ${r.reason || '—'}`,
         `Baris: ${r.lines.length} · qty ${qty}`,
       ],
     })
@@ -72,7 +74,7 @@ export function buildInbox(src: InboxSources): InboxItem[] {
       details: [
         `Pembelian: ${r.purchaseId}`,
         r.lotId ? `Lot: ${r.lotId}` : '',
-        `Alasan: ${r.reason || ','}`,
+        `Alasan: ${r.reason || '—'}`,
         `Baris: ${r.lines.length} · qty ${qty}`,
       ].filter(Boolean),
     })
@@ -94,8 +96,8 @@ export function buildInbox(src: InboxSources): InboxItem[] {
       actorRoles: actors,
       details: [
         `Pemasok: ${p.supplierId}`,
-        `Tanggal: ${p.date}`,
-        `Estimasi: ${summary.estimatedValue.toLocaleString('id-ID')}`,
+        `Tanggal: ${formatDisplayDate(p.date)}`,
+        `Estimasi: ${formatRupiah(summary.estimatedValue)}`,
         p.vehicle ? `Kendaraan: ${p.vehicle}` : '',
         p.note ? `Catatan: ${p.note}` : '',
       ].filter(Boolean),
@@ -118,7 +120,7 @@ export function buildInbox(src: InboxSources): InboxItem[] {
       details: [
         `Input: ${b.inputName}`,
         `Qty input: ${b.inputQty}`,
-        `Tanggal: ${b.date}`,
+        `Tanggal: ${formatDisplayDate(b.date)}`,
         b.note ? `Catatan: ${b.note}` : '',
       ].filter(Boolean),
     })
@@ -158,9 +160,9 @@ export function buildInbox(src: InboxSources): InboxItem[] {
       createdAt: run.createdAt,
       actorRoles: actors,
       details: [
-        `Periode: ${run.period}`,
+        `Periode: ${formatPeriod(run.period)}`,
         `Karyawan: ${run.lines.length}`,
-        `Total bersih: ${runTotal(run).toLocaleString('id-ID')}`,
+        `Total bersih: ${formatRupiah(runTotal(run))}`,
         run.note ? `Catatan: ${run.note}` : '',
       ].filter(Boolean),
     })
@@ -207,11 +209,11 @@ export function buildInbox(src: InboxSources): InboxItem[] {
       actorRoles: actors,
       details: [
         lock
-          ? `Periode: ${lock.startDate} – ${lock.endDate}`
-          : `Lock: ${req.periodLockId}`,
+          ? `Periode: ${formatDisplayDate(lock.startDate)} – ${formatDisplayDate(lock.endDate)}`
+          : `Kunci: ${req.periodLockId}`,
         `Alasan: ${req.reason}`,
         `Diminta oleh: ${req.createdBy}`,
-        `Persetujuan role: ${approved || ','}`,
+        `Persetujuan role: ${approved || '—'}`,
         req.adminApproval
           ? `Admin: ✓ ${req.adminApproval.by}`
           : 'Admin final: menunggu',

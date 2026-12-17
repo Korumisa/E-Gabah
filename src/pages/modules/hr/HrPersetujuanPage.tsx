@@ -156,7 +156,7 @@ export function HrPersetujuanPage() {
                       label: 'Tanggal',
                       value: `${row.startDate}${
                         row.endDate !== row.startDate ? ` → ${row.endDate}` : ''
-                      } (${row.days}h)`,
+                      } (${row.days} hari)`,
                     },
                     { label: 'Alasan', value: row.reason },
                     { label: 'Bukti', value: <ProofLink row={row} /> },
@@ -255,7 +255,7 @@ export function HrPersetujuanPage() {
                   <FinanceTd mono muted>
                     {row.startDate}
                     {row.endDate !== row.startDate ? ` → ${row.endDate}` : ''}{' '}
-                    ({row.days}h)
+                    ({row.days} hari)
                   </FinanceTd>
                   <FinanceTd className="max-w-[200px] truncate">
                     {row.reason}
@@ -465,7 +465,7 @@ export function HrPersetujuanPage() {
                     <p className="text-[12px] text-ink">
                       {row.reviewNote ?? '—'}
                     </p>
-                    <p className="text-[11px] text-muted">
+                    <p className="text-[12px] text-muted">
                       oleh {row.reviewedBy ?? '—'}
                     </p>
                   </FinanceTd>
@@ -521,13 +521,13 @@ export function HrPersetujuanPage() {
                           )}
                         </div>
                         {row.overrideNote ? (
-                          <p className="text-[11px] text-amber-800">
+                          <p className="text-[12px] text-amber-800">
                             Diubah {row.overriddenBy}: {row.overrideNote}
                           </p>
                         ) : null}
                       </div>
                     ) : row.overrideNote ? (
-                      <p className="text-[11px] text-amber-800">
+                      <p className="text-[12px] text-amber-800">
                         Diubah {row.overriddenBy}: {row.overrideNote}
                       </p>
                     ) : (

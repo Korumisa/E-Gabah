@@ -1,3 +1,4 @@
+import { formatDisplayDate } from '@/lib/display-date'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { FinanceFilterBar } from '@/components/keuangan/FinanceFilterBar'
@@ -241,7 +242,7 @@ export function SaldoPage() {
             <FinanceSortTh label="Saldo" sortKey="qty" sort={sort} onSort={(k) => { setSort((p) => toggleSort(p, k)); setPage(1) }} />
             <FinanceSortTh label="Min" sortKey="minQty" sort={sort} onSort={(k) => { setSort((p) => toggleSort(p, k)); setPage(1) }} />
             <FinanceTh>Status</FinanceTh>
-            <FinanceTh align="center" className="w-36">Aksi</FinanceTh>
+            <FinanceTh className="w-36">Aksi</FinanceTh>
           </FinanceThead>
           <tbody>
             {rows.length === 0 ? (
@@ -275,18 +276,8 @@ export function SaldoPage() {
                         tone={low ? 'warn' : 'good'}
                       />
                     </FinanceTd>
-                    <FinanceTd align="center">
-                      <div className="inline-flex items-center justify-center gap-0.5">
-                        {low ? (
-                          <button
-                            type="button"
-                            onClick={() => goMutasiMasuk(row)}
-                            className="rounded-xl px-2 py-1.5 text-[11px] font-semibold text-amber-800 transition hover:bg-amber-50"
-                            title="Catat mutasi masuk"
-                          >
-                            + Masuk
-                          </button>
-                        ) : null}
+                    <FinanceTd>
+                      <div className="-ml-2 flex items-center gap-1 whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => setDetail(row)}
@@ -295,6 +286,16 @@ export function SaldoPage() {
                         >
                           <EyeIcon className="size-[18px]" />
                         </button>
+                        {low ? (
+                          <button
+                            type="button"
+                            onClick={() => goMutasiMasuk(row)}
+                            className="rounded-lg border border-line px-2.5 py-1 text-[13px] font-medium text-brand-800 transition hover:border-brand-300 hover:bg-brand-50"
+                            title="Catat mutasi masuk"
+                          >
+                            Tambah stok
+                          </button>
+                        ) : null}
                       </div>
                     </FinanceTd>
                   </FinanceTr>
@@ -410,8 +411,8 @@ function SaldoDetailDrawer({
                       {entry.reference} · {entry.label}
                       {entry.status === 'void' ? ' (void)' : ''}
                     </p>
-                    <p className="mt-0.5 truncate text-[11px] text-muted">
-                      {entry.date} · {entry.note}
+                    <p className="mt-0.5 truncate text-[12px] text-muted">
+                      {formatDisplayDate(entry.date)} · {entry.note}
                     </p>
                   </div>
                   <span

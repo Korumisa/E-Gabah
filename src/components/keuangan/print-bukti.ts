@@ -69,6 +69,24 @@ export function printBukti(
 
   const footerText = docs.printFooter.trim()
 
+  const sheet = `<div class="sheet">
+    <div class="top">
+      ${docs.showLogo ? `<div class="brand">${escapeHtml(company.brand || company.name)}</div>` : ''}
+      ${npwpBlock}
+      ${bankBlock}
+      <div class="module">${escapeHtml(moduleLabel)}</div>
+      <h1>${escapeHtml(title)}</h1>
+      <p class="sub">${escapeHtml(subtitle)}</p>
+    </div>
+    <div class="body">
+      ${hero}
+      <div class="card">${rows}</div>
+    </div>
+    ${signatureBlock}
+    ${footerText ? `<p class="foot">${escapeHtml(footerText)}</p>` : ''}
+    <p class="foot">Dicetak ${escapeHtml(printedAt)}</p>
+  </div>`
+
   const win = window.open('', '_blank', 'width=560,height=720')
   if (!win) return false
 
@@ -104,8 +122,6 @@ export function printBukti(
     .brand {
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
       color: #1a4d36;
     }
     .company-meta {
@@ -142,8 +158,6 @@ export function printBukti(
       margin: 0;
       font-size: 11px;
       color: #5f6d65;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
     }
     .hero-value {
       margin: 6px 0 0;
@@ -204,6 +218,7 @@ export function printBukti(
       line-height: 1.45;
     }
     .foot:last-child { padding-bottom: 18px; }
+    .sheet + .sheet { margin-top: 24px; break-before: page; }
     @media print {
       body { background: #fff; padding: 0; }
       .sheet { box-shadow: none; border-radius: 0; border: 0; max-width: none; }
@@ -211,23 +226,7 @@ export function printBukti(
   </style>
 </head>
 <body>
-  <div class="sheet">
-    <div class="top">
-      <div class="brand">${escapeHtml(company.brand || company.name)}</div>
-      ${npwpBlock}
-      ${bankBlock}
-      <div class="module">${escapeHtml(moduleLabel)}</div>
-      <h1>${escapeHtml(title)}</h1>
-      <p class="sub">${escapeHtml(subtitle)}</p>
-    </div>
-    <div class="body">
-      ${hero}
-      <div class="card">${rows}</div>
-    </div>
-    ${signatureBlock}
-    ${footerText ? `<p class="foot">${escapeHtml(footerText)}</p>` : ''}
-    <p class="foot">Dicetak ${escapeHtml(printedAt)}</p>
-  </div>
+  ${sheet.repeat(docs.copyCount)}
   <script>window.onload = () => { window.print(); }</script>
 </body>
 </html>`)
@@ -244,6 +243,6 @@ function escapeHtml(value: string) {
 }
 
 export function moneyOrDash(value: number | undefined) {
-  if (value === undefined) return ','
+  if (value === undefined) return '—'
   return formatIdr(value)
 }

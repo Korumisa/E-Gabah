@@ -1,3 +1,4 @@
+import { isReceiptRequired } from '@/features/settings/app-settings'
 import { useEffect, useMemo, useState } from 'react'
 import { FinanceFilterBar } from '@/components/keuangan/FinanceFilterBar'
 import { FinanceModal } from '@/components/keuangan/FinanceModal'
@@ -101,7 +102,7 @@ function buildStats(rows: Row[]): MetricCardData[] {
     {
       label: 'Terlambat',
       value: String(overdue.length),
-      delta: overdue.length > 0 ? `+${overdue.length}` : '0',
+      delta: overdue.length > 0 ? 'Segera bayar' : 'Tidak ada',
       positive: overdue.length === 0,
     },
     {
@@ -225,7 +226,7 @@ export function PembayaranView({
     const value = parseNumber(amount)
     if (value <= 0) return setError('Isi jumlah pembayaran')
     if (value > s.outstanding) return setError(`Maksimal ${formatRupiah(s.outstanding)}`)
-    if (!receipt) {
+    if (!receipt && isReceiptRequired('pay')) {
       setReceiptError('Lampirkan bukti transfer sebelum mencatat pembayaran')
       setToast('Lampirkan bukti transfer sebelum mencatat pembayaran')
       return
@@ -235,7 +236,7 @@ export function PembayaranView({
       amount: value,
       method,
       date,
-      receiptName: receipt.name,
+      receiptName: receipt?.name,
       transferProof,
     })
     if (!result.ok) {
@@ -246,7 +247,7 @@ export function PembayaranView({
     setReceipt(null)
     setDetail(null)
     onSelect(payTarget.id)
-    const base = `Pembayaran ${formatRupiah(value)} dicatat · bukti ${receipt.name}`
+    const base = `Pembayaran ${formatRupiah(value)} dicatat${receipt ? ` · bukti ${receipt.name}` : ''}`
     if (result.journalError) {
       setToast(`${base} · jurnal gagal: ${result.journalError}`)
     } else {
@@ -373,7 +374,7 @@ export function PembayaranView({
               onSort={handleSort}
               align="right"
             />
-            <FinanceTh align="center" className="w-28">
+            <FinanceTh className="w-28">
               Aksi
             </FinanceTh>
           </FinanceThead>
@@ -388,7 +389,7 @@ export function PembayaranView({
                   </FinanceTd>
                   <FinanceTd mono className="font-medium">
                     {p.id}
-                    <span className="mt-0.5 block font-sans text-[11px] font-normal text-muted">
+                    <span className="mt-0.5 block font-sans text-[12px] font-normal text-muted">
                       netto {formatKg(s.weighing?.netto ?? 0)}
                     </span>
                   </FinanceTd>
@@ -396,7 +397,7 @@ export function PembayaranView({
                     {getSupplier(p.supplierId)?.name}
                   </FinanceTd>
                   <FinanceTd mono muted>
-                    {p.dueDate ? formatDate(p.dueDate) : ','}
+                    {p.dueDate ? formatDate(p.dueDate) : '—'}
                   </FinanceTd>
                   <FinanceTd>
                     {s.payment ? (
@@ -417,10 +418,10 @@ export function PembayaranView({
                       s.payment === 'terlambat' ? 'text-red-700' : '',
                     ].join(' ')}
                   >
-                    {s.outstanding === 0 ? ',' : formatRupiah(s.outstanding)}
+                    {s.outstanding === 0 ? '—' : formatRupiah(s.outstanding)}
                   </FinanceTd>
-                  <FinanceTd align="center">
-                    <div className="inline-flex items-center justify-center gap-0.5">
+                  <FinanceTd>
+                    <div className="-ml-2 flex items-center gap-1 whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => {
@@ -437,7 +438,7 @@ export function PembayaranView({
                         <button
                           type="button"
                           onClick={() => openPay(p)}
-                          className="rounded-xl px-3 py-1.5 text-[13px] font-medium text-brand-800 transition hover:bg-brand-50"
+                          className="rounded-lg border border-line px-2.5 py-1 text-[13px] font-medium text-brand-800 transition hover:border-brand-300 hover:bg-brand-50"
                         >
                           Bayar
                         </button>
@@ -531,7 +532,7 @@ export function PembayaranView({
                   onClick={() =>
                     setAmount(String(summarize(payTarget, today).outstanding))
                   }
-                  className="rounded-lg bg-brand-50 px-2 py-1 text-[11px] font-semibold text-brand-800 hover:bg-brand-100"
+                  className="rounded-lg bg-brand-50 px-2 py-1 text-[12px] font-semibold text-brand-800 hover:bg-brand-100"
                 >
                   Lunasi
                 </button>
@@ -580,17 +581,17 @@ function printPayable(p: Purchase, today: string) {
         label: 'Sisa utang',
         value: s.outstanding === 0 ? 'Lunas' : formatRupiah(s.outstanding),
       },
-      { label: 'Pemasok', value: supplier?.name ?? ',' },
+      { label: 'Pemasok', value: supplier?.name ?? '—' },
       { label: 'No. dokumen', value: p.id },
       {
         label: 'Jatuh tempo',
-        value: p.dueDate ? formatDate(p.dueDate) : ',',
+        value: p.dueDate ? formatDate(p.dueDate) : '—',
       },
       { label: 'Total', value: formatRupiah(s.total) },
       { label: 'Terbayar', value: formatRupiah(s.paid) },
       s.payment
         ? { label: 'Status', value: PAYMENT_STATUS_LABEL[s.payment] }
-        : { label: 'Status', value: ',' },
+        : { label: 'Status', value: '—' },
     ],
     { subtitle: supplier?.name, module: 'Pembelian · Pembayaran' },
   )
@@ -619,10 +620,10 @@ function PayableDetailDrawer({
       open
       onClose={onClose}
       title={p.id}
-      subtitle={`${supplier?.name ?? ','} · jatuh tempo ${
+      subtitle={`${supplier?.name ?? '—'} · jatuh tempo ${
         p.dueDate
           ? formatDate(p.dueDate, { day: 'numeric', month: 'long', year: 'numeric' })
-          : ','
+          : '—'
       }`}
       badge={
         s.payment ? (
@@ -677,7 +678,7 @@ function PayableDetailDrawer({
                     month: 'long',
                     year: 'numeric',
                   })
-                : ',',
+                : '—',
             ],
             p.weighing?.receiptName
               ? ['Bukti timbang', p.weighing.receiptName]
@@ -703,7 +704,7 @@ function PayableDetailDrawer({
                   <p className="num text-[13px] font-semibold text-ink">
                     {formatRupiah(pay.amount)}
                   </p>
-                  <p className="num text-[11px] text-muted">{formatDate(pay.date)}</p>
+                  <p className="num text-[12px] text-muted">{formatDate(pay.date)}</p>
                 </div>
                 <p className="mt-1 text-[12px] text-muted">
                   {PAYMENT_METHOD_LABEL[pay.method]}

@@ -152,13 +152,13 @@ export function ReturPage() {
     {
       label: 'Disetujui',
       value: String(counts.disetujui),
-      delta: counts.disetujui ? 'Siap posting' : ',',
+      delta: counts.disetujui ? 'Siap posting' : 'Kosong',
       positive: true,
     },
     {
       label: 'Dibukukan',
       value: String(counts.posted),
-      delta: counts.posted ? 'Stok & piutang' : ',',
+      delta: counts.posted ? 'Stok & piutang' : 'Kosong',
       positive: true,
     },
   ]
@@ -370,8 +370,8 @@ export function ReturPage() {
                     </FinanceTd>
                     <FinanceTd>
                       <span className="font-medium">{row.orderId}</span>
-                      <span className="mt-0.5 block text-[11px] text-muted">
-                        {customer?.name ?? ','}
+                      <span className="mt-0.5 block text-[12px] text-muted">
+                        {customer?.name ?? '—'}
                       </span>
                     </FinanceTd>
                     <FinanceTd mono align="right">
@@ -390,7 +390,7 @@ export function ReturPage() {
                           setCreating(false)
                           openDok(row.id)
                         }}
-                        className="rounded-xl px-3 py-1.5 text-[13px] font-medium text-brand-800 transition hover:bg-brand-50"
+                        className="rounded-lg border border-line px-2.5 py-1 text-[13px] font-medium text-brand-800 transition hover:border-brand-300 hover:bg-brand-50"
                       >
                         {row.stage === 'draft' || row.stage === 'ditolak' ? 'Ubah' : 'Detail'}
                       </button>
@@ -443,7 +443,7 @@ export function ReturPage() {
             setCreating(false)
             openDok(predicted)
             if (andSubmit) pendingSubmitId.current = predicted
-            else setToast(`${predicted} disimpan sebagai draft`)
+            else setToast(`${predicted} disimpan sebagai draf`)
             return undefined
           }}
           onApprove={(id) => {
@@ -611,7 +611,7 @@ function ReturnDrawer({
       subtitle={
         row
           ? row.orderId
-          : 'Draft retur dari order yang sudah dikirim'
+          : 'Draf retur dari order yang sudah dikirim'
       }
       badge={
         row ? (
@@ -626,7 +626,7 @@ function ReturnDrawer({
               onClick={() => save(false)}
               className="h-11 w-full rounded-xl border border-line text-[14px] font-medium text-ink transition hover:bg-surface"
             >
-              Simpan draft
+              Simpan draf
             </button>
           ) : null}
           {canRecord && (row == null || row.stage === 'draft' || row.stage === 'ditolak') ? (
@@ -689,7 +689,7 @@ function ReturnDrawer({
               return {
                 value: o.id,
                 label: o.id,
-                description: `${customer?.name ?? ','} · ${o.productName} · sisa ${formatQty(sisa, o.unit)}`,
+                description: `${customer?.name ?? '—'} · ${o.productName} · sisa ${formatQty(sisa, o.unit)}`,
               }
             })}
             onChange={(id) => {
@@ -728,7 +728,7 @@ function ReturnDrawer({
           <label className="block">
             <span className="mb-1.5 block text-[13px] font-medium text-ink">
               Alasan
-              <span className="ml-0.5 text-brand-600">*</span>
+              <span className="ml-0.5 text-brand-800">*</span>
             </span>
             <textarea
               value={reason}

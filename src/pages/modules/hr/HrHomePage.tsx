@@ -76,7 +76,7 @@ export function HrHomePage() {
         positive: payrollQueue.length === 0,
       },
       {
-        label: 'Draft gaji',
+        label: 'Draf gaji',
         value: String(draftCount),
         delta: draftCount ? 'Belum diajukan' : 'Kosong',
         positive: true,

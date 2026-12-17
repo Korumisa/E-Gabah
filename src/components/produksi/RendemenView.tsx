@@ -1,3 +1,4 @@
+import { formatDecimal, formatPercent, formatRupiah } from '@/lib/format-number'
 import { useEffect, useMemo, useState } from 'react'
 import { FinanceFilterBar } from '@/components/keuangan/FinanceFilterBar'
 import { FinancePager } from '@/components/keuangan/FinancePager'
@@ -27,7 +28,6 @@ import { StageLabel } from '@/components/produksi/StatusLabel'
 import { EyeIcon } from '@/components/ui/icons'
 import { Switch } from '@/components/ui/Switch'
 import type { MetricCardData } from '@/features/dashboard/dashboard-data'
-import { formatRupiah } from '@/features/pembelian/pembelian-data'
 import {
   actualRendemen,
   berasQty,
@@ -64,14 +64,14 @@ function buildStats(batches: ProductionBatch[]): MetricCardData[] {
 
   return [
     {
-      label: 'Avg aktual',
-      value: `${avgActual.toFixed(1)}%`,
+      label: 'Rata-rata aktual',
+      value: formatPercent(avgActual),
       delta: `${done.length} batch selesai`,
       positive: avgActual >= avgTarget,
     },
     {
-      label: 'Avg target',
-      value: `${avgTarget.toFixed(1)}%`,
+      label: 'Rata-rata target',
+      value: formatPercent(avgTarget),
       delta: 'patokan',
       positive: true,
     },
@@ -215,7 +215,7 @@ export function RendemenView({
                     badges={
                       <>
                         <StatusPill
-                          label={`${delta >= 0 ? '+' : ''}${delta.toFixed(1)} pp`}
+                          label={`${delta >= 0 ? '+' : ''}${formatDecimal(delta)} pp`}
                           tone={delta >= 0 ? 'good' : 'warn'}
                         />
                         <StageLabel stage={row.stage} />
@@ -225,11 +225,11 @@ export function RendemenView({
                       { label: 'Tanggal', value: formatDate(row.date) },
                       {
                         label: 'Target',
-                        value: `${row.targetRendemen.toFixed(1)}%`,
+                        value: formatPercent(row.targetRendemen),
                       },
-                      { label: 'Aktual', value: `${actual.toFixed(1)}%` },
+                      { label: 'Aktual', value: formatPercent(actual) },
                       {
-                        label: 'Cost/kg beras',
+                        label: 'Biaya/kg beras',
                         value:
                           cost && cost.costPerKgBeras > 0
                             ? formatRupiah(cost.costPerKgBeras)
@@ -247,7 +247,7 @@ export function RendemenView({
           }
         >
           <FinanceThead>
-            <FinanceTh className="w-10">#</FinanceTh>
+            <FinanceTh className="w-10">No</FinanceTh>
             <FinanceSortTh label="Batch" sortKey="id" sort={sort} onSort={handleSort} />
             <FinanceSortTh label="Tanggal" sortKey="date" sort={sort} onSort={handleSort} />
             <FinanceSortTh
@@ -263,13 +263,13 @@ export function RendemenView({
               onSort={handleSort}
             />
             <FinanceSortTh
-              label="Δ"
+              label="Selisih"
               sortKey="delta"
               sort={sort}
               onSort={handleSort}
             />
             <FinanceSortTh
-              label="Cost/kg beras"
+              label="Biaya/kg beras"
               sortKey="cost"
               sort={sort}
               onSort={handleSort}
@@ -293,21 +293,21 @@ export function RendemenView({
                     </FinanceTd>
                     <FinanceTd>
                       <p className="font-medium text-ink">{row.id}</p>
-                      <p className="text-[11px] text-muted">{row.inputName}</p>
+                      <p className="text-[12px] text-muted">{row.inputName}</p>
                     </FinanceTd>
                     <FinanceTd>{formatDate(row.date)}</FinanceTd>
-                    <FinanceTd mono>{row.targetRendemen.toFixed(1)}%</FinanceTd>
-                    <FinanceTd mono>{actual.toFixed(1)}%</FinanceTd>
+                    <FinanceTd mono>{formatPercent(row.targetRendemen)}</FinanceTd>
+                    <FinanceTd mono>{formatPercent(actual)}</FinanceTd>
                     <FinanceTd>
                       <StatusPill
-                        label={`${delta >= 0 ? '+' : ''}${delta.toFixed(1)} pp`}
+                        label={`${delta >= 0 ? '+' : ''}${formatDecimal(delta)} pp`}
                         tone={delta >= 0 ? 'good' : 'warn'}
                       />
                     </FinanceTd>
                     <FinanceTd mono align="right">
                       {cost && cost.costPerKgBeras > 0
                         ? formatRupiah(cost.costPerKgBeras)
-                        : ','}
+                        : '—'}
                     </FinanceTd>
                     <FinanceTd>
                       <StageLabel stage={row.stage} />
@@ -363,7 +363,7 @@ export function RendemenView({
         >
           <DrawerHero
             label="Rendemen aktual"
-            amount={`${actualRendemen(detail).toFixed(1)}%`}
+            amount={formatPercent(actualRendemen(detail))}
             hint={`Target ${detail.targetRendemen}%`}
           />
           <DrawerSection label="Perhitungan">
@@ -380,12 +380,12 @@ export function RendemenView({
                 ],
                 [
                   'Δ vs target',
-                  `${(actualRendemen(detail) - detail.targetRendemen).toFixed(1)} poin`,
+                  `${formatDecimal((actualRendemen(detail) - detail.targetRendemen))} poin`,
                 ],
                 (() => {
                   const lot = costByBatch.get(detail.id)
                   return lot && lot.costPerKgBeras > 0
-                    ? (['Cost/kg beras', formatRupiah(lot.costPerKgBeras)] as const)
+                    ? (['Biaya/kg beras', formatRupiah(lot.costPerKgBeras)] as const)
                     : null
                 })(),
               ]}

@@ -1,3 +1,4 @@
+import { formatPercent } from '@/lib/format-number'
 import { useEffect, useMemo, useState } from 'react'
 import { FinanceFilterBar } from '@/components/keuangan/FinanceFilterBar'
 import { FinancePager } from '@/components/keuangan/FinancePager'
@@ -198,7 +199,7 @@ export function InputOutputView({
           }
         >
           <FinanceThead>
-            <FinanceTh className="w-10">#</FinanceTh>
+            <FinanceTh className="w-10">No</FinanceTh>
             <FinanceTh>Batch</FinanceTh>
             <FinanceTh>Input</FinanceTh>
             <FinanceTh>Σ Output</FinanceTh>
@@ -220,7 +221,7 @@ export function InputOutputView({
                     <FinanceTd>
                       <div className="min-w-0">
                         <p className="truncate font-medium text-ink">{row.id}</p>
-                        <p className="truncate text-[11px] text-muted">
+                        <p className="truncate text-[12px] text-muted">
                           {formatDate(row.date)}
                         </p>
                       </div>
@@ -324,7 +325,7 @@ export function InputOutputView({
                 <div key={line.sku} className="grid grid-cols-[1fr_110px] gap-2">
                   <div className="rounded-xl border border-line/80 bg-surface/70 px-3 py-2 text-[13px]">
                     <p className="font-medium text-ink">{line.productName}</p>
-                    <p className="text-[11px] text-muted">{line.sku}</p>
+                    <p className="text-[12px] text-muted">{line.sku}</p>
                   </div>
                   {canEdit ? (
                     <TextField
@@ -370,12 +371,12 @@ export function InputOutputView({
                 ],
                 [
                   'Rendemen',
-                  `${actualRendemen({
+                  formatPercent(actualRendemen({
                     ...detail,
                     outputs: draftOutputs.length
                       ? draftOutputs
                       : detail.outputs,
-                  }).toFixed(1)}%`,
+                  })),
                 ],
               ]}
             />

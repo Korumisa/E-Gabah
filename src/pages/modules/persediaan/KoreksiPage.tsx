@@ -1,3 +1,4 @@
+import { formatDisplayDate } from '@/lib/display-date'
 import { useEffect, useMemo, useState } from 'react'
 import { FinanceFilterBar } from '@/components/keuangan/FinanceFilterBar'
 import {
@@ -180,7 +181,7 @@ export function KoreksiPage() {
 
   function handlePrint(row: CorrectionRow) {
     const ok = printBukti(`Bukti koreksi ${row.reference}`, [
-      { label: 'Tanggal', value: row.date },
+      { label: 'Tanggal', value: formatDisplayDate(row.date) },
       { label: 'SKU', value: row.sku },
       { label: 'Produk', value: row.productName },
       { label: 'Lokasi', value: row.location },
@@ -193,7 +194,7 @@ export function KoreksiPage() {
       { label: 'Alasan', value: row.reason },
       { label: 'Status', value: row.status === 'posted' ? 'Dibukukan' : 'Dibatalkan' },
       { label: 'Oleh', value: row.actor },
-      { label: 'Bukti', value: row.receiptName ?? ',' },
+      { label: 'Bukti', value: row.receiptName ?? '—' },
     ])
     if (!ok) setToast('Izinkan popup untuk mencetak')
   }
@@ -258,7 +259,7 @@ export function KoreksiPage() {
                     />
                   }
                   facts={[
-                    { label: 'Tanggal', value: row.date },
+                    { label: 'Tanggal', value: formatDisplayDate(row.date) },
                     { label: 'SKU', value: row.sku },
                     { label: 'Lokasi', value: row.location },
                     {
@@ -297,11 +298,11 @@ export function KoreksiPage() {
                     {row.reference}
                   </FinanceTd>
                   <FinanceTd mono muted>
-                    {row.date}
+                    {formatDisplayDate(row.date)}
                   </FinanceTd>
                   <FinanceTd>
                     <p className="font-medium">{row.productName}</p>
-                    <p className="font-mono text-[11px] text-muted">{row.sku}</p>
+                    <p className="font-mono text-[12px] text-muted">{row.sku}</p>
                   </FinanceTd>
                   <FinanceTd>{row.location}</FinanceTd>
                   <FinanceTd mono>{formatQty(row.beforeQty, row.unit)}</FinanceTd>
@@ -322,6 +323,8 @@ export function KoreksiPage() {
                       type="button"
                       onClick={() => setDetail(row)}
                       className="rounded-xl p-2 text-muted transition hover:bg-brand-50 hover:text-brand-800"
+                      aria-label="Lihat detail"
+                      title="Lihat detail"
                     >
                       <EyeIcon className="size-[18px]" />
                     </button>
@@ -447,7 +450,7 @@ function KoreksiDetailDrawer({
       open
       onClose={onClose}
       title={row.reference}
-      subtitle={row.date}
+      subtitle={formatDisplayDate(row.date)}
       badge={
         <StatusPill
           label={posted ? 'Dibukukan' : 'Dibatalkan'}
@@ -500,7 +503,7 @@ function KoreksiDetailDrawer({
         <DrawerFacts
           items={[
             ['Referensi', row.reference],
-            ['Tanggal', row.date],
+            ['Tanggal', formatDisplayDate(row.date)],
             ['Sebelum', formatQty(row.beforeQty, row.unit)],
             ['Sesudah', formatQty(row.afterQty, row.unit)],
             ['Selisih', formatQty(delta, row.unit)],
@@ -512,7 +515,7 @@ function KoreksiDetailDrawer({
       <DrawerSection label="Bukti">
         {row.receiptName ? (
           <div className="rounded-xl border border-brand-200 bg-brand-50/70 px-3 py-2.5">
-            <p className="text-[11px] text-muted">Lampiran</p>
+            <p className="text-[12px] text-muted">Lampiran</p>
             <p className="num mt-1 truncate text-[13px] font-medium text-brand-900">
               {row.receiptName}
             </p>

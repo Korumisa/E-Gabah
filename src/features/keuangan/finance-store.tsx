@@ -33,13 +33,15 @@ import {
 } from '@/features/keuangan/period-helpers'
 import { computePpn } from '@/features/keuangan/tax-compute'
 import type { PpnRate, PriceMode, TaxDoc } from '@/features/keuangan/tax-data'
-import { parseDisplayDate } from '@/lib/display-date'
+import { daysPastDue, parseDisplayDate } from '@/lib/display-date'
+import { SETTINGS_EVENT } from '@/features/settings/app-settings'
 import {
   formatDateId,
   nextCashRef,
   nextExpenseRef,
   resolveExpenseTaxDefaults,
   resolvePayableStatus,
+  withCurrentAging,
   resolveReceivableStatus,
   type CashDirection,
   type CashEntry,
@@ -179,15 +181,6 @@ function dueLabel(iso: string): string {
   const d = parseDisplayDate(iso)
   if (Number.isNaN(d.getTime())) return iso
   return formatDateId(d)
-}
-
-function agingFromDue(iso: string): number {
-  const due = parseDisplayDate(iso)
-  if (Number.isNaN(due.getTime())) return 0
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  const diff = Math.floor((today.getTime() - due.getTime()) / 86_400_000)
-  return Math.max(0, diff)
 }
 
 function prependCash(
@@ -410,7 +403,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
           return {
             ...row,
             paid,
-            status: resolvePayableStatus(row.amount, paid, row.agingDays),
+            status: resolvePayableStatus(row.amount, paid, daysPastDue(row.dueDate)),
             receiptName: receiptName ?? row.receiptName,
           }
         }),
@@ -444,7 +437,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
           return {
             ...row,
             paid,
-            status: resolveReceivableStatus(row.amount, paid, row.agingDays),
+            status: resolveReceivableStatus(row.amount, paid, daysPastDue(row.dueDate)),
             receiptName: receiptName ?? row.receiptName,
           }
         }),
@@ -469,7 +462,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
 
   const upsertPayableFromPurchase = useCallback((input: UpsertPayableInput) => {
     const id = `ap-${input.sourceId}`
-    const agingDays = agingFromDue(input.dueDateIso)
+    const agingDays = daysPastDue(input.dueDateIso)
     const paid = input.paid ?? 0
     setPayables((list) => {
       const row: PayableRow = {
@@ -504,7 +497,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
           return {
             ...row,
             paid,
-            status: resolvePayableStatus(row.amount, paid, row.agingDays),
+            status: resolvePayableStatus(row.amount, paid, daysPastDue(row.dueDate)),
             receiptName: receiptName ?? row.receiptName,
           }
         })
@@ -527,7 +520,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
 
   const upsertReceivableFromSale = useCallback((input: UpsertReceivableInput) => {
     const id = `ar-${input.sourceId}`
-    const agingDays = agingFromDue(input.dueDateIso)
+    const agingDays = daysPastDue(input.dueDateIso)
     const paid = input.paid ?? 0
     setReceivables((list) => {
       const row: ReceivableRow = {
@@ -562,7 +555,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
           return {
             ...row,
             paid,
-            status: resolveReceivableStatus(row.amount, paid, row.agingDays),
+            status: resolveReceivableStatus(row.amount, paid, daysPastDue(row.dueDate)),
             receiptName: receiptName ?? row.receiptName,
           }
         })
@@ -600,7 +593,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         return {
           ...row,
           amount,
-          status: resolvePayableStatus(amount, row.paid, row.agingDays),
+          status: resolvePayableStatus(amount, row.paid, daysPastDue(row.dueDate)),
         }
       }),
     )
@@ -615,7 +608,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         return {
           ...row,
           amount,
-          status: resolveReceivableStatus(amount, row.paid, row.agingDays),
+          status: resolveReceivableStatus(amount, row.paid, daysPastDue(row.dueDate)),
         }
       }),
     )
@@ -924,11 +917,33 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     [actor, expenses, postJournalEntry, mapAccount, reverseJournalEntry],
   )
 
+  // Hitung ulang saat hari berganti atau masa toleransi di Pengaturan berubah.
+  const [settingsTick, setSettingsTick] = useState(0)
+  useEffect(() => {
+    const bump = () => setSettingsTick((n) => n + 1)
+    window.addEventListener(SETTINGS_EVENT, bump)
+    window.addEventListener('focus', bump)
+    return () => {
+      window.removeEventListener(SETTINGS_EVENT, bump)
+      window.removeEventListener('focus', bump)
+    }
+  }, [])
+  const currentPayables = useMemo(
+    () => payables.map(withCurrentAging),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [payables, settingsTick],
+  )
+  const currentReceivables = useMemo(
+    () => receivables.map(withCurrentAging),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [receivables, settingsTick],
+  )
+
   const value = useMemo(
     () => ({
       cashEntries,
-      payables,
-      receivables,
+      payables: currentPayables,
+      receivables: currentReceivables,
       expenses,
       accounts,
       accountMap,
@@ -958,8 +973,8 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     }),
     [
       cashEntries,
-      payables,
-      receivables,
+      currentPayables,
+      currentReceivables,
       expenses,
       accounts,
       accountMap,

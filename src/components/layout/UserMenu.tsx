@@ -75,7 +75,7 @@ export function UserMenu() {
           <span className="block truncate text-[13px] font-medium text-ink">
             {displayName}
           </span>
-          <span className="mt-0.5 block truncate text-[11px] text-muted">
+          <span className="mt-0.5 block truncate text-[12px] text-muted">
             {user.roleLabel}
           </span>
         </span>

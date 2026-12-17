@@ -107,7 +107,7 @@ export function AbsensiGeoMap({
       className={className}
       actions={
         showLegend ? (
-          <div className="flex gap-3 text-[11px] text-muted">
+          <div className="flex gap-3 text-[12px] text-muted">
             <span className="inline-flex items-center gap-1.5">
               <svg width="12" height="16" viewBox="0 0 28 36" aria-hidden>
                 <path
@@ -133,8 +133,10 @@ export function AbsensiGeoMap({
       <div className="relative">
         <div ref={hostRef} className={mapClassName} />
         {pins.length === 0 ? (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-panel/70 px-4 text-center text-[13px] text-muted">
-            {emptyHint}
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-panel/60 px-4 text-center text-[13px]">
+            <span className="rounded-xl border border-line bg-panel px-4 py-2.5 font-medium text-ink">
+              {emptyHint}
+            </span>
           </div>
         ) : null}
       </div>

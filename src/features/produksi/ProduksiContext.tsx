@@ -863,7 +863,7 @@ export function ProduksiProvider({ children }: { children: ReactNode }) {
         entity: 'batch',
         entityId: id,
         after: row,
-        note: batch ? `Pack draft · ${batch.id}` : 'Pack draft',
+        note: batch ? `Pack draf · ${batch.id}` : 'Pack draf',
       })
       publishSync('produksi', id)
       return id
@@ -875,7 +875,7 @@ export function ProduksiProvider({ children }: { children: ReactNode }) {
     (id: string, lines: PackRunLine[]): string | undefined => {
       const current = packRuns.find((r) => r.id === id)
       if (!current) return 'Pack run tidak ditemukan.'
-      if (current.stage !== 'draft') return 'Hanya draft pack yang dapat diedit.'
+      if (current.stage !== 'draft') return 'Hanya draf pack yang dapat diedit.'
       if (current.voidedAt) return 'Pack run sudah dibatalkan.'
       setPackRuns((list) =>
         list.map((r) => (r.id === id ? { ...r, lines } : r)),

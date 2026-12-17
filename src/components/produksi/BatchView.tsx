@@ -1,3 +1,4 @@
+import { formatPercent } from '@/lib/format-number'
 import { useEffect, useMemo, useState } from 'react'
 import { FinanceFilterBar } from '@/components/keuangan/FinanceFilterBar'
 import { FinancePager } from '@/components/keuangan/FinancePager'
@@ -173,13 +174,13 @@ export function BatchView({
         },
         {
           label: 'Rendemen',
-          value: `${actualRendemen(row).toFixed(1)}% (target ${row.targetRendemen}%)`,
+          value: `${formatPercent(actualRendemen(row))} (target ${row.targetRendemen}%)`,
         },
         {
           label: 'Neraca massa',
           value: formatQty(massBalance(row), 'kg'),
         },
-        { label: 'Catatan', value: row.note || ',' },
+        { label: 'Catatan', value: row.note || '—' },
       ],
       { subtitle: 'Kartu batch giling', module: 'Produksi' },
     )
@@ -201,7 +202,7 @@ export function BatchView({
           <div>
             <h2 className="text-[14px] font-semibold text-ink">Batch giling</h2>
             <p className="mt-0.5 text-[12.5px] text-muted">
-              Draft → approve → proses → selesai (posting stok)
+              Draf, disetujui, digiling, lalu selesai dan masuk stok
             </p>
           </div>
           <button
@@ -248,7 +249,7 @@ export function BatchView({
                     },
                     {
                       label: 'Rendemen',
-                      value: `${actualRendemen(row).toFixed(1)}%`,
+                      value: formatPercent(actualRendemen(row)),
                     },
                   ]}
                   onClick={() => openDetail(row)}
@@ -258,7 +259,7 @@ export function BatchView({
           }
         >
           <FinanceThead>
-            <FinanceTh className="w-10">#</FinanceTh>
+            <FinanceTh className="w-10">No</FinanceTh>
             <FinanceSortTh label="Batch" sortKey="id" sort={sort} onSort={handleSort} />
             <FinanceSortTh label="Tanggal" sortKey="date" sort={sort} onSort={handleSort} />
             <FinanceSortTh
@@ -299,7 +300,7 @@ export function BatchView({
                   <FinanceTd>
                     <div className="min-w-0">
                       <p className="truncate font-medium text-ink">{row.id}</p>
-                      <p className="truncate text-[11px] text-muted">
+                      <p className="truncate text-[12px] text-muted">
                         {row.inputName}
                       </p>
                     </div>
@@ -309,7 +310,7 @@ export function BatchView({
                   <FinanceTd mono>
                     {formatQty(row.inputQty, row.inputUnit)}
                   </FinanceTd>
-                  <FinanceTd mono>{actualRendemen(row).toFixed(1)}%</FinanceTd>
+                  <FinanceTd mono>{formatPercent(actualRendemen(row))}</FinanceTd>
                   <FinanceTd>
                     <StageLabel stage={row.stage} />
                   </FinanceTd>
@@ -467,8 +468,8 @@ export function BatchView({
                 ['Operator', detail.operator],
                 ['Status', BATCH_STAGE_LABEL[detail.stage]],
                 ['Target rendemen', `${detail.targetRendemen}%`],
-                ['Aktual', `${actualRendemen(detail).toFixed(1)}%`],
-                ['Disetujui oleh', detail.approvedBy || ','],
+                ['Aktual', formatPercent(actualRendemen(detail))],
+                ['Disetujui oleh', detail.approvedBy || '—'],
               ]}
             />
           </DrawerSection>
@@ -499,7 +500,7 @@ export function BatchView({
                 >
                   <span>
                     {o.productName}
-                    <span className="ml-1 text-[11px] text-muted">{o.sku}</span>
+                    <span className="ml-1 text-[12px] text-muted">{o.sku}</span>
                   </span>
                   <span className="font-mono text-[12px]">
                     {formatQty(o.qty, o.unit)}

@@ -1,3 +1,5 @@
+import { isReceiptRequired } from '@/features/settings/app-settings'
+import { formatDisplayDate } from '@/lib/display-date'
 import { useEffect, useMemo, useState } from 'react'
 import { FinanceFilterBar } from '@/components/keuangan/FinanceFilterBar'
 import {
@@ -144,6 +146,8 @@ export function UtangPage() {
     setPayError(null)
   }
 
+  const [receiptError, setReceiptError] = useState<string>()
+
   function submitPay() {
     if (!payTarget) return
     const sisa = payTarget.amount - payTarget.paid
@@ -154,6 +158,10 @@ export function UtangPage() {
     }
     if (amount > sisa) {
       setPayError(`Maksimal ${formatIdr(sisa)}`)
+      return
+    }
+    if (!payReceipt && isReceiptRequired('pay')) {
+      setReceiptError('Lampirkan nota / bukti pembayaran')
       return
     }
 
@@ -186,11 +194,11 @@ export function UtangPage() {
         { label: 'Sisa utang', value: formatIdr(row.amount - row.paid) },
         { label: 'Pemasok', value: row.supplier },
         { label: 'Invoice', value: row.invoice },
-        { label: 'Jatuh tempo', value: row.dueDate },
+        { label: 'Jatuh tempo', value: formatDisplayDate(row.dueDate) },
         { label: 'Nilai utang', value: formatIdr(row.amount) },
         { label: 'Sudah dibayar', value: formatIdr(row.paid) },
         { label: 'Status', value: PAYABLE_STATUS_LABEL[row.status] },
-        { label: 'Struk', value: row.receiptName ?? ',' },
+        { label: 'Struk', value: row.receiptName ?? '—' },
       ],
       { subtitle: row.supplier, module: 'Keuangan · Utang' },
     )
@@ -273,8 +281,8 @@ export function UtangPage() {
                         label: 'Jatuh tempo',
                         value:
                           row.agingDays > 0
-                            ? `${row.dueDate} (+${row.agingDays} hari)`
-                            : row.dueDate,
+                            ? `${formatDisplayDate(row.dueDate)} (lewat ${row.agingDays} hari)`
+                            : formatDisplayDate(row.dueDate),
                       },
                       { label: 'Nilai', value: formatIdr(row.amount) },
                       { label: 'Sisa', value: formatIdr(sisa) },
@@ -314,17 +322,19 @@ export function UtangPage() {
             />
             <FinanceSortTh
               label="Nilai"
+              align="right"
               sortKey="amount"
               sort={sort}
               onSort={handleSort}
             />
             <FinanceSortTh
               label="Sisa"
+              align="right"
               sortKey="sisa"
               sort={sort}
               onSort={handleSort}
             />
-            <FinanceTh align="center" className="w-28">
+            <FinanceTh className="w-28">
               Aksi
             </FinanceTh>
           </FinanceThead>
@@ -351,10 +361,10 @@ export function UtangPage() {
                     </FinanceTd>
                     <FinanceTd className="font-medium">{row.supplier}</FinanceTd>
                     <FinanceTd mono muted>
-                      {row.dueDate}
+                      {formatDisplayDate(row.dueDate)}
                       {row.agingDays > 0 ? (
-                        <span className="mt-0.5 block font-sans text-[11px] text-red-700">
-                          +{row.agingDays} hari
+                        <span className="mt-0.5 block font-sans text-[12px] text-red-700">
+                          Lewat {row.agingDays} hari
                         </span>
                       ) : null}
                     </FinanceTd>
@@ -364,14 +374,14 @@ export function UtangPage() {
                         tone={STATUS_TONE[row.status]}
                       />
                     </FinanceTd>
-                    <FinanceTd mono className="font-medium whitespace-nowrap">
+                    <FinanceTd mono align="right" className="font-medium whitespace-nowrap">
                       {formatIdr(row.amount)}
                     </FinanceTd>
-                    <FinanceTd mono className="font-medium whitespace-nowrap">
+                    <FinanceTd mono align="right" className="font-medium whitespace-nowrap">
                       {formatIdr(sisa)}
                     </FinanceTd>
-                    <FinanceTd align="center">
-                      <div className="inline-flex items-center justify-center gap-0.5">
+                    <FinanceTd>
+                      <div className="-ml-2 flex items-center gap-1 whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => setDetail(row)}
@@ -385,7 +395,7 @@ export function UtangPage() {
                           <button
                             type="button"
                             onClick={() => openPay(row)}
-                            className="rounded-xl px-3 py-1.5 text-[13px] font-medium text-brand-800 transition hover:bg-brand-50"
+                            className="rounded-lg border border-line px-2.5 py-1 text-[13px] font-medium text-brand-800 transition hover:border-brand-300 hover:bg-brand-50"
                           >
                             Bayar
                           </button>
@@ -462,7 +472,7 @@ export function UtangPage() {
               }}
             />
             {parseIdrInput(payAmount) > 0 ? (
-              <p className="font-mono text-[11px] text-muted">
+              <p className="font-mono text-[12px] text-muted">
                 = {formatIdr(parseIdrInput(payAmount))}
               </p>
             ) : null}
@@ -476,7 +486,11 @@ export function UtangPage() {
             />
             <ReceiptUpload
               value={payReceipt}
-              onChange={setPayReceipt}
+              onChange={(next) => {
+                setPayReceipt(next)
+                setReceiptError(undefined)
+              }}
+              error={receiptError}
               label="Nota / bukti pembayaran"
               requiredMark
             />
@@ -515,7 +529,7 @@ function UtangDetailDrawer({
       open
       onClose={onClose}
       title={row.invoice}
-      subtitle={`Jatuh tempo ${row.dueDate}`}
+      subtitle={`Jatuh tempo ${formatDisplayDate(row.dueDate)}`}
       badge={
         <StatusPill
           label={PAYABLE_STATUS_LABEL[row.status]}
@@ -581,7 +595,7 @@ function UtangDetailDrawer({
               style={{ width: `${paidPct}%` }}
             />
           </div>
-          <div className="mt-2 flex justify-between gap-2 font-mono text-[11px] text-muted">
+          <div className="mt-2 flex justify-between gap-2 font-mono text-[12px] text-muted">
             <span>{formatIdr(row.paid)}</span>
             <span>{formatIdr(row.amount)}</span>
           </div>
@@ -592,7 +606,7 @@ function UtangDetailDrawer({
         <DrawerFacts
           items={[
             ['Invoice', row.invoice],
-            ['Jatuh tempo', row.dueDate],
+            ['Jatuh tempo', formatDisplayDate(row.dueDate)],
             ['Nilai utang', formatIdr(row.amount)],
             ['Sudah dibayar', formatIdr(row.paid)],
             ['Sisa', formatIdr(sisa)],
@@ -609,7 +623,7 @@ function UtangDetailDrawer({
       <DrawerSection label="Bukti">
         {row.receiptName ? (
           <div className="rounded-xl border border-brand-200 bg-brand-50/70 px-3 py-2.5">
-            <p className="text-[11px] text-muted">Struk terakhir</p>
+            <p className="text-[12px] text-muted">Struk terakhir</p>
             <p className="num mt-1 truncate text-[13px] font-medium text-brand-900">
               {row.receiptName}
             </p>

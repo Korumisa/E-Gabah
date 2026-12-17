@@ -164,7 +164,7 @@ export function OrgStrukturPage() {
         </div>
 
         <div className="rounded-2xl border border-line bg-surface px-3.5 py-3">
-          <p className="text-[11px] font-semibold tracking-wide text-muted uppercase">
+          <p className="text-[12px] font-semibold text-muted">
             Peran sistem
           </p>
           <p className="mt-1 text-[12px] text-muted">
@@ -177,7 +177,7 @@ export function OrgStrukturPage() {
                 className="rounded-xl border border-line bg-panel px-2.5 py-1.5 text-[12px] font-medium text-ink"
               >
                 {r.label}
-                <span className="ml-1.5 text-[11px] font-normal text-muted">
+                <span className="ml-1.5 text-[12px] font-normal text-muted">
                   {r.value}
                 </span>
               </li>
@@ -253,7 +253,7 @@ export function OrgStrukturPage() {
                   key={`${row.kind}:${row.value}`}
                   title={row.value}
                   badges={
-                    <span className="rounded-lg bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-800">
+                    <span className="rounded-lg bg-brand-50 px-2 py-0.5 text-[12px] font-medium text-brand-800">
                       {ORG_LIST_META[row.kind].label}
                     </span>
                   }
@@ -261,7 +261,7 @@ export function OrgStrukturPage() {
                     <button
                       type="button"
                       onClick={() => setPendingDelete(row)}
-                      className="rounded-lg px-2 py-1 text-[11px] font-medium text-red-700 transition hover:bg-red-50"
+                      className="rounded-lg px-2 py-1 text-[12px] font-medium text-red-700 transition hover:bg-red-50"
                     >
                       Hapus
                     </button>
@@ -288,7 +288,7 @@ export function OrgStrukturPage() {
                   </FinanceTd>
                   <FinanceTd>{row.value}</FinanceTd>
                   <FinanceTd>
-                    <span className="inline-flex rounded-lg bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-800">
+                    <span className="inline-flex rounded-lg bg-brand-50 px-2 py-0.5 text-[12px] font-medium text-brand-800">
                       {ORG_LIST_META[row.kind].label}
                     </span>
                   </FinanceTd>
@@ -296,7 +296,7 @@ export function OrgStrukturPage() {
                     <button
                       type="button"
                       onClick={() => setPendingDelete(row)}
-                      className="rounded-lg px-2 py-1 text-[11px] font-medium text-red-700 transition hover:bg-red-50"
+                      className="rounded-lg px-2 py-1 text-[12px] font-medium text-red-700 transition hover:bg-red-50"
                     >
                       Hapus
                     </button>

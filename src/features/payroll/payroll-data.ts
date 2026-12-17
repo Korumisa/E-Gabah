@@ -113,13 +113,7 @@ export function nextPayrollId(list: PayrollRun[], period: string): string {
   return `${prefix}${String(max + 1).padStart(2, '0')}`
 }
 
-export function formatIdr(value: number): string {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(value)
-}
+export { formatRupiah as formatIdr } from '@/lib/format-number'
 
 export const ROLE_BASE_SALARY: Record<string, number> = {
   admin: 8_000_000,

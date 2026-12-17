@@ -53,7 +53,7 @@ const STATUS_FILTERS = [
 type StatusFilter = (typeof STATUS_FILTERS)[number]['value']
 
 const STATUS_LABEL: Record<TaxInvoiceStatus, string> = {
-  draft: 'Draft',
+  draft: 'Draf',
   sent: 'Terkirim',
   failed: 'Gagal',
   void: 'Void',
@@ -238,16 +238,16 @@ export function EFakturPage() {
       <section className="rounded-2xl border border-line bg-panel p-4 sm:p-5">
         <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h2 className="text-[14px] font-semibold text-ink">e-Faktur (mock)</h2>
+            <h2 className="text-[14px] font-semibold text-ink">e-Faktur (simulasi)</h2>
             <p className="mt-0.5 text-[12px] text-muted">
               Faktur pajak penjualan, kirim mock, dan export CSV latihan
             </p>
             {settings.npwp ? (
-              <p className="mt-1 text-[11px] text-muted">
+              <p className="mt-1 text-[12px] text-muted">
                 NPWP {settings.npwp} · Prefix {settings.invoicePrefix}
               </p>
             ) : (
-              <p className="mt-1 text-[11px] text-amber-800">
+              <p className="mt-1 text-[12px] text-amber-800">
                 NPWP belum diisi — buka pengaturan pajak
               </p>
             )}
@@ -372,7 +372,7 @@ export function EFakturPage() {
                     {formatInvoiceDate(row.date)}
                   </FinanceTd>
                   <FinanceTd className="max-w-[180px] truncate">
-                    {row.partyName ?? ','}
+                    {row.partyName ?? '—'}
                   </FinanceTd>
                   <FinanceTd align="right" mono>
                     {formatIdr(row.dpp)}
@@ -444,7 +444,7 @@ export function EFakturPage() {
               <div className="flex justify-between gap-2">
                 <dt className="text-muted">Pelanggan</dt>
                 <dd className="text-right text-ink">
-                  {detail.partyName ?? ','}
+                  {detail.partyName ?? '—'}
                 </dd>
               </div>
               <div className="flex justify-between gap-2">

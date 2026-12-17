@@ -1,3 +1,4 @@
+import { formatDateTime, formatPeriod } from '@/lib/display-date'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
@@ -157,7 +158,7 @@ export function PayrollPage() {
     const totalPosted = posted.reduce((s, r) => s + runTotal(r), 0)
     return [
       {
-        label: 'Run gaji',
+        label: 'Daftar gaji',
         value: String(runs.length),
         delta: `${draft.length} draf · ${pending.length} menunggu`,
         positive: true,
@@ -264,7 +265,7 @@ export function PayrollPage() {
             setSearch(v)
             setPage(1)
           }}
-          searchPlaceholder="Cari ID, periode, catatan, actor…"
+          searchPlaceholder="Cari ID, periode, catatan, pembuat…"
           filter="all"
           filterOptions={[{ value: 'all', label: 'Semua' }]}
           onFilterChange={() => {}}
@@ -275,7 +276,7 @@ export function PayrollPage() {
             setPage(1)
           }}
           secondaryFilterLabel="Status"
-          actionLabel="+ Draft gaji"
+          actionLabel="+ Draf gaji"
           onAction={handleCreate}
         />
 
@@ -289,7 +290,7 @@ export function PayrollPage() {
                 <FinanceListCard
                   key={row.id}
                   title={row.id}
-                  subtitle={row.period}
+                  subtitle={formatPeriod(row.period)}
                   badges={
                     <StatusPill
                       label={PAYROLL_STATUS_LABEL[row.status]}
@@ -298,7 +299,7 @@ export function PayrollPage() {
                   }
                   facts={[
                     { label: 'Total', value: formatIdr(runTotal(row)) },
-                    { label: 'Actor', value: row.actor },
+                    { label: 'Dibuat oleh', value: row.actor },
                   ]}
                   onClick={() => openDetail(row.id)}
                 />
@@ -332,7 +333,7 @@ export function PayrollPage() {
               onSort={handleSort}
             />
             <FinanceSortTh
-              label="Actor"
+              label="Dibuat oleh"
               sortKey="actor"
               sort={sort}
               onSort={handleSort}
@@ -348,7 +349,7 @@ export function PayrollPage() {
                   <FinanceTd mono className="font-medium">
                     {row.id}
                   </FinanceTd>
-                  <FinanceTd>{row.period}</FinanceTd>
+                  <FinanceTd>{formatPeriod(row.period)}</FinanceTd>
                   <FinanceTd mono>{formatIdr(runTotal(row))}</FinanceTd>
                   <FinanceTd>
                     <StatusPill
@@ -437,7 +438,7 @@ export function PayrollPage() {
           onDelete={() => {
             deleteRun(detail.id)
             closeDetail()
-            setToast('Draft dihapus')
+            setToast('Draf dihapus')
           }}
           onVoid={() => {
             const err = voidRun(detail.id)
@@ -565,8 +566,8 @@ function PayrollDetailDrawer({
         open
         onClose={onClose}
         title={run.id}
-        subtitle={`Periode ${run.period}${
-          run.status === 'draft' ? ' · sesuaikan draft' : ''
+        subtitle={`Periode ${formatPeriod(run.period)}${
+          run.status === 'draft' ? ' · sesuaikan draf' : ''
         }`}
         badge={
           <StatusPill
@@ -596,7 +597,7 @@ function PayrollDetailDrawer({
                   onClick={onDelete}
                   className="h-11 w-full rounded-xl border border-red-200 text-[14px] font-medium text-red-700 hover:bg-red-50"
                 >
-                  Hapus draft
+                  Hapus draf
                 </button>
               </>
             ) : null}
@@ -680,8 +681,8 @@ function PayrollDetailDrawer({
           <DrawerSection label="Persetujuan">
             <DrawerFacts
               items={run.approvals.map((a) => [
-                a.role === 'admin' ? 'Admin' : 'Keuangan',
-                `${a.by} · ${new Date(a.at).toLocaleString('id-ID')}`,
+                a.role === 'hr' ? 'HR' : a.role === 'admin' ? 'Admin' : 'Keuangan',
+                `${a.by} · ${formatDateTime(a.at)}`,
               ])}
             />
           </DrawerSection>
@@ -765,7 +766,7 @@ function PayrollDetailDrawer({
                   }
                 />
                 <div className="rounded-xl border border-line bg-surface/80 px-3.5 py-2.5">
-                  <p className="text-[11px] tracking-wide text-muted uppercase">
+                  <p className="text-[12px] text-muted">
                     Bersih
                   </p>
                   <p className="mt-0.5 font-mono text-[15px] font-semibold text-ink">
@@ -782,7 +783,7 @@ function PayrollDetailDrawer({
                   ['Tunjangan', formatIdr(activeLine.allowance)],
                   ['Potongan', formatIdr(activeLine.deduction)],
                   ['Bersih', formatIdr(lineNet(activeLine))],
-                  ['Catatan', activeLine.note || ','],
+                  ['Catatan', activeLine.note || '—'],
                 ]}
               />
             )}
@@ -830,15 +831,15 @@ function PayrollDetailDrawer({
           ) : (
             <DrawerFacts
               items={[
-                ['Catatan', run.note || ','],
-                ['Dibuat', new Date(run.createdAt).toLocaleString('id-ID')],
+                ['Catatan', run.note || '—'],
+                ['Dibuat', formatDateTime(run.createdAt)],
                 [
                   'Dibukukan',
                   run.postedAt
-                    ? new Date(run.postedAt).toLocaleString('id-ID')
-                    : ',',
+                    ? formatDateTime(run.postedAt)
+                    : '—',
                 ],
-                ['Catatan mutasi', run.mutationNote || ','],
+                ['Catatan mutasi', run.mutationNote || '—'],
               ]}
             />
           )}
@@ -848,7 +849,7 @@ function PayrollDetailDrawer({
       <PromptDialog
         open={rejectOpen}
         title="Tolak payroll"
-        description="Payroll dikembalikan ke draft. Alasan wajib diisi."
+        description="Payroll dikembalikan ke draf. Alasan wajib diisi."
         label="Alasan penolakan"
         placeholder="Contoh: nominal belum sesuai"
         confirmLabel="Tolak"
@@ -863,7 +864,7 @@ function PayrollDetailDrawer({
       <ConfirmDialog
         open={confirmEdit !== null}
         title="Ubah baris gaji?"
-        description="Perubahan material akan menghapus semua approve dan mengembalikan run ke draft."
+        description="Perubahan material akan menghapus semua approve dan mengembalikan run ke draf."
         confirmLabel="Ya, ubah"
         danger
         onClose={() => setConfirmEdit(null)}

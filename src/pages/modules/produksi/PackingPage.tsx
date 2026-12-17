@@ -159,13 +159,13 @@ export function PackingPage() {
     {
       label: 'Dibukukan',
       value: String(counts.posted),
-      delta: counts.posted ? 'Stok kemasan' : ',',
+      delta: counts.posted ? 'Stok kemasan' : 'Kosong',
       positive: true,
     },
     {
       label: 'Dibatalkan',
       value: String(counts.void),
-      delta: counts.void ? 'Dibatalkan' : ',',
+      delta: counts.void ? 'Dibatalkan' : 'Kosong',
       positive: counts.void === 0,
     },
   ]
@@ -212,7 +212,7 @@ export function PackingPage() {
     pendingCreateId.current = null
     setCreating(false)
     setDrawerId(id)
-    setToast(`${id} disimpan sebagai draft`)
+    setToast(`${id} disimpan sebagai draf`)
   }, [packRuns])
 
   function handleSort(key: SortKey) {
@@ -349,7 +349,7 @@ export function PackingPage() {
                         setCreating(false)
                         setDrawerId(row.id)
                       }}
-                      className="rounded-xl px-3 py-1.5 text-[13px] font-medium text-brand-800 transition hover:bg-brand-50"
+                      className="rounded-lg border border-line px-2.5 py-1 text-[13px] font-medium text-brand-800 transition hover:border-brand-300 hover:bg-brand-50"
                     >
                       {row.stage === 'draft' && !row.voidedAt && canEdit
                         ? 'Ubah'
@@ -555,7 +555,7 @@ function PackDrawer({
       subtitle={
         row
           ? `${row.batchId} · ${row.sourceSku}`
-          : 'Draft pack dari batch selesai'
+          : 'Draf pack dari batch selesai'
       }
       badge={
         row ? (
@@ -570,7 +570,7 @@ function PackDrawer({
               onClick={saveNew}
               className="h-11 w-full rounded-xl bg-brand-800 text-[14px] font-semibold text-white transition hover:bg-brand-900"
             >
-              Simpan draft
+              Simpan draf
             </button>
           ) : null}
           {editable ? (
@@ -730,7 +730,7 @@ function PackLinesEditor({
           className="rounded-xl border border-line/80 bg-surface/70 px-3 py-3"
         >
           <p className="text-[13px] font-medium text-ink">{line.productName}</p>
-          <p className="num mt-0.5 text-[11px] text-muted">
+          <p className="num mt-0.5 text-[12px] text-muted">
             {line.sku}
             {line.grade ? ` · grade ${line.grade}` : ''}
           </p>

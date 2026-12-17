@@ -207,7 +207,7 @@ export function PurchaseFormDrawer({
               onChange={(e) => set('price', e.target.value)}
               error={errors.price}
             />
-            <p className="font-mono text-[11px] leading-relaxed text-muted">
+            <p className="font-mono text-[12px] leading-relaxed text-muted">
               Berat pasti dan rafaksi ditentukan saat penimbangan di halaman Penerimaan.
             </p>
           </fieldset>
@@ -234,8 +234,8 @@ export function PurchaseFormDrawer({
         <footer className="border-t border-line px-5 py-4">
           <div className="mb-3 flex items-baseline justify-between gap-3 rounded-xl bg-surface px-3.5 py-2.5">
             <div>
-              <p className="text-[11px] text-muted">Nilai taksiran</p>
-              <p className="num text-[11px] text-muted">
+              <p className="text-[12px] text-muted">Nilai taksiran</p>
+              <p className="num text-[12px] text-muted">
                 {formatKg(estimatedKg)} × {formatRupiah(price)}
               </p>
             </div>

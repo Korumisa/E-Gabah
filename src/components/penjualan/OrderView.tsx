@@ -279,7 +279,7 @@ export function OrderView({
               sort={sort}
               onSort={handleSort}
             />
-            <FinanceTh align="center" className="w-28">
+            <FinanceTh className="w-28">
               Aksi
             </FinanceTh>
           </FinanceThead>
@@ -297,13 +297,13 @@ export function OrderView({
                     </FinanceTd>
                     <FinanceTd mono className="font-medium">
                       {o.id}
-                      <span className="mt-0.5 block font-sans text-[11px] font-normal text-muted">
+                      <span className="mt-0.5 block font-sans text-[12px] font-normal text-muted">
                         {formatQty(o.qty, o.unit)}
                       </span>
                     </FinanceTd>
                     <FinanceTd className="font-medium">
                       {customer?.name}
-                      <span className="mt-0.5 block text-[11px] font-normal text-muted">
+                      <span className="mt-0.5 block text-[12px] font-normal text-muted">
                         {customer?.city}
                       </span>
                     </FinanceTd>
@@ -317,8 +317,8 @@ export function OrderView({
                     <FinanceTd>
                       <StatusPill label={STAGE_LABEL[o.stage]} tone={STAGE_TONE[o.stage]} />
                     </FinanceTd>
-                    <FinanceTd align="center">
-                      <div className="inline-flex items-center justify-center gap-0.5">
+                    <FinanceTd>
+                      <div className="-ml-2 flex items-center gap-1 whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => openDetail(o)}
@@ -332,7 +332,7 @@ export function OrderView({
                           <button
                             type="button"
                             onClick={() => onGoTo('pengiriman', o.id)}
-                            className="rounded-xl px-3 py-1.5 text-[13px] font-medium text-brand-800 transition hover:bg-brand-50"
+                            className="rounded-lg border border-line px-2.5 py-1 text-[13px] font-medium text-brand-800 transition hover:border-brand-300 hover:bg-brand-50"
                           >
                             Kirim
                           </button>
@@ -340,7 +340,7 @@ export function OrderView({
                           <button
                             type="button"
                             onClick={() => onGoTo('tagihan', o.id)}
-                            className="rounded-xl px-3 py-1.5 text-[13px] font-medium text-brand-800 transition hover:bg-brand-50"
+                            className="rounded-lg border border-line px-2.5 py-1 text-[13px] font-medium text-brand-800 transition hover:border-brand-300 hover:bg-brand-50"
                           >
                             Tagihan
                           </button>
@@ -392,7 +392,7 @@ function printOrder(o: SaleOrder) {
     `Bukti order ${o.id}`,
     [
       { label: 'Nilai order', value: formatRupiah(s.total) },
-      { label: 'Pelanggan', value: customer?.name ?? ',' },
+      { label: 'Pelanggan', value: customer?.name ?? '—' },
       { label: 'No. order', value: o.id },
       { label: 'Tanggal', value: formatDate(o.date) },
       { label: 'Status', value: STAGE_LABEL[o.stage] },
@@ -400,7 +400,7 @@ function printOrder(o: SaleOrder) {
       { label: 'Jumlah', value: formatQty(o.qty, o.unit) },
       s.payment
         ? { label: 'Pembayaran', value: PAYMENT_STATUS_LABEL[s.payment] }
-        : { label: 'Pembayaran', value: ',' },
+        : { label: 'Pembayaran', value: '—' },
     ],
     { subtitle: customer?.name, module: 'Penjualan' },
   )
@@ -452,7 +452,7 @@ function OrderDetailDrawer({
       open
       onClose={onClose}
       title={o.id}
-      subtitle={`${customer?.name ?? ','} · ${formatDate(o.date, {
+      subtitle={`${customer?.name ?? '—'} · ${formatDate(o.date, {
         weekday: 'long',
         day: 'numeric',
         month: 'long',
@@ -549,12 +549,12 @@ function OrderDetailDrawer({
                 ) : null}
                 <span
                   className={[
-                    'relative flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold',
+                    'relative flex size-6 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold',
                     step.done
                       ? 'bg-brand-700 text-white'
                       : isCurrent
-                        ? 'border-2 border-brand-600 bg-white text-brand-800'
-                        : 'border border-line bg-white text-muted',
+                        ? 'border-2 border-brand-600 bg-panel text-brand-800'
+                        : 'border border-line bg-panel text-muted',
                   ].join(' ')}
                 >
                   {step.done ? '✓' : i + 1}
@@ -568,7 +568,7 @@ function OrderDetailDrawer({
                   >
                     {step.label}
                   </p>
-                  <p className="num mt-0.5 text-[11px] text-muted">{step.meta}</p>
+                  <p className="num mt-0.5 text-[12px] text-muted">{step.meta}</p>
                 </div>
               </li>
             )

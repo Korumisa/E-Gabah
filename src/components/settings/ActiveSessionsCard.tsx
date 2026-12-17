@@ -116,7 +116,7 @@ export function ActiveSessionsCard({ notify }: ActiveSessionsCardProps) {
                 <p className="text-[13px] font-medium text-ink">
                   {formatSessionDevice(row)}
                   {row.is_current ? (
-                    <span className="ml-2 text-[11px] font-semibold text-brand-700">
+                    <span className="ml-2 text-[12px] font-semibold text-brand-700">
                       Perangkat ini
                     </span>
                   ) : null}
@@ -132,7 +132,7 @@ export function ActiveSessionsCard({ notify }: ActiveSessionsCardProps) {
                   type="button"
                   disabled={busy}
                   onClick={() => setRevokeId(row.id)}
-                  className="h-9 rounded-xl border border-line px-3 text-[12.5px] font-medium text-ink transition hover:bg-white disabled:opacity-50"
+                  className="h-9 rounded-xl border border-line px-3 text-[12.5px] font-medium text-ink transition hover:bg-surface disabled:opacity-50"
                 >
                   Akhiri
                 </button>

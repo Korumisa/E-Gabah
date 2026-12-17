@@ -302,7 +302,7 @@ export function PeriodePage() {
             },
             {
               id: 'impact',
-              label: 'Dampak role',
+              label: 'Dampak peran',
               done: activeLockCount > 0,
               current: periodStep === 'impact',
             },
@@ -315,7 +315,7 @@ export function PeriodePage() {
           ]}
         />
 
-        <div className="mb-3 flex flex-wrap gap-2 text-[11px]">
+        <div className="mb-3 flex flex-wrap gap-2 text-[12px]">
           <StatusPill
             label={`Aktif: ${activeLockCount}`}
             tone={activeLockCount > 0 ? 'warn' : 'muted'}
@@ -348,7 +348,7 @@ export function PeriodePage() {
                   checked={lockKind === 'month'}
                   onChange={() => setLockKind('month')}
                 />
-                Bulan (YYYY-MM)
+                Satu bulan
               </label>
               <label className="flex items-center gap-1.5">
                 <input
@@ -365,9 +365,10 @@ export function PeriodePage() {
                 <TextField
                   id="periode-month"
                   label="Bulan"
+                  type="month"
+                  placeholder="2026-10"
                   value={monthValue}
                   onChange={(e) => setMonthValue(e.target.value)}
-                  placeholder="2026-10"
                 />
               ) : (
                 <>
@@ -389,7 +390,7 @@ export function PeriodePage() {
               )}
               <button
                 type="button"
-                className="rounded-lg bg-ink px-3 py-2 text-[12px] font-medium text-white"
+                className="inline-flex h-11 items-center rounded-xl bg-brand-800 px-4 text-[13px] font-semibold text-white transition hover:bg-brand-900"
                 onClick={() => setLockConfirmOpen(true)}
               >
                 Kunci periode
@@ -414,7 +415,7 @@ export function PeriodePage() {
                   <FinanceListCard
                     key={lock.id}
                     title={lockLabel(lock)}
-                    subtitle={`${lock.startDate} → ${lock.endDate}`}
+                    subtitle={`${formatDisplayDate(lock.startDate)} – ${formatDisplayDate(lock.endDate)}`}
                     badges={
                       <>
                         <StatusPill
@@ -441,14 +442,12 @@ export function PeriodePage() {
           }
         >
           <FinanceThead>
-            <tr>
-              <FinanceTh className="w-10">#</FinanceTh>
-              <FinanceTh>Periode</FinanceTh>
-              <FinanceTh>Status</FinanceTh>
-              <FinanceTh>Dikunci</FinanceTh>
-              <FinanceTh>Oleh</FinanceTh>
-              <FinanceTh className="w-24">Aksi</FinanceTh>
-            </tr>
+            <FinanceTh className="w-10">No</FinanceTh>
+            <FinanceTh>Periode</FinanceTh>
+            <FinanceTh>Status</FinanceTh>
+            <FinanceTh>Dikunci</FinanceTh>
+            <FinanceTh>Oleh</FinanceTh>
+            <FinanceTh className="w-48">Aksi</FinanceTh>
           </FinanceThead>
           <tbody>
             {sortedLocks.length === 0 ? (
@@ -461,8 +460,8 @@ export function PeriodePage() {
                     <FinanceTd>{i + 1}</FinanceTd>
                     <FinanceTd>
                       <span className="font-medium">{lockLabel(lock)}</span>
-                      <span className="block text-[11px] text-muted">
-                        {lock.startDate} → {lock.endDate}
+                      <span className="block text-[12px] text-muted">
+                        {formatDisplayDate(lock.startDate)} – {formatDisplayDate(lock.endDate)}
                       </span>
                     </FinanceTd>
                     <FinanceTd>
@@ -479,19 +478,20 @@ export function PeriodePage() {
                     <FinanceTd>{formatIsoDisplay(lock.lockedAt)}</FinanceTd>
                     <FinanceTd>{lock.lockedBy}</FinanceTd>
                     <FinanceTd>
-                      <div className="flex flex-wrap gap-1">
+                      <div className="-ml-2 flex items-center gap-1 whitespace-nowrap">
                         <button
                           type="button"
-                          className="rounded p-1 text-muted hover:bg-surface hover:text-ink"
+                          className="rounded-xl p-2 text-muted transition hover:bg-brand-50 hover:text-brand-800"
+                          aria-label={`Detail ${lockLabel(lock)}`}
                           title="Detail"
                           onClick={() => setDetailLock(lock)}
                         >
-                          <EyeIcon className="h-4 w-4" />
+                          <EyeIcon className="size-[18px]" />
                         </button>
                         {manageLocks && lock.active && !pending ? (
                           <button
                             type="button"
-                            className="text-[11px] text-amber-800 underline"
+                            className="rounded-lg border border-line px-2.5 py-1 text-[13px] font-medium text-brand-800 transition hover:border-brand-300 hover:bg-brand-50"
                             onClick={() => {
                               setUnlockTarget(lock)
                               setUnlockReason('')
@@ -545,7 +545,7 @@ export function PeriodePage() {
                     <p className="text-[12px] font-medium text-ink">
                       {lock ? lockLabel(lock) : req.periodLockId}
                     </p>
-                    <p className="mt-1 text-[11px] text-muted">
+                    <p className="mt-1 text-[12px] text-muted">
                       {req.reason} · oleh {req.createdBy}
                     </p>
                     <div className="mt-2 flex flex-wrap gap-1">
@@ -559,7 +559,7 @@ export function PeriodePage() {
                         />
                       ))}
                       {req.requiredRoles.length === 0 ? (
-                        <span className="text-[11px] text-muted">
+                        <span className="text-[12px] text-muted">
                           Tidak ada role ops terdampak — admin final saja
                         </span>
                       ) : null}
@@ -572,7 +572,7 @@ export function PeriodePage() {
                           <button
                             key={role}
                             type="button"
-                            className="rounded-lg border border-line px-2 py-1 text-[11px] font-medium"
+                            className="rounded-lg border border-line px-3 py-1.5 text-[13px] font-medium text-brand-800 transition hover:border-brand-300 hover:bg-brand-50"
                             onClick={() => handleApproveRole(req)}
                           >
                             Setujui sebagai {ROLE_LABELS[role]}
@@ -583,16 +583,16 @@ export function PeriodePage() {
                       (allRolesDone || req.requiredRoles.length === 0) ? (
                         <button
                           type="button"
-                          className="rounded-lg bg-ink px-2 py-1 text-[11px] font-medium text-white"
+                          className="rounded-lg bg-brand-800 px-3 py-1.5 text-[13px] font-semibold text-white transition hover:bg-brand-900"
                           onClick={() => handleApproveAdmin(req)}
                         >
-                          Admin final — buka periode
+                          Setujui dan buka periode
                         </button>
                       ) : null}
                       {canReject ? (
                         <button
                           type="button"
-                          className="text-[11px] text-red-700 underline"
+                          className="rounded-lg px-3 py-1.5 text-[13px] font-medium text-red-700 transition hover:bg-red-50"
                           onClick={() => {
                             setRejectTarget(req)
                             setRejectReason('')
@@ -684,8 +684,9 @@ export function PeriodePage() {
         >
           <DrawerSection label="Periode">
             <p className="text-[13px]">{lockLabel(detailLock)}</p>
-            <p className="text-[11px] text-muted">
-              {detailLock.startDate} – {detailLock.endDate}
+            <p className="text-[12px] text-muted">
+              {formatDisplayDate(detailLock.startDate)} –{' '}
+              {formatDisplayDate(detailLock.endDate)}
             </p>
           </DrawerSection>
           <DrawerSection label="Audit">
@@ -696,7 +697,7 @@ export function PeriodePage() {
           </DrawerSection>
           {detailLock.unlockHistory.length > 0 ? (
             <DrawerSection label="Riwayat buka periode">
-              <ul className="space-y-1 text-[11px] text-muted">
+              <ul className="space-y-1 text-[12px] text-muted">
                 {detailLock.unlockHistory.map((h, idx) => (
                   <li key={idx}>
                     {formatIsoDisplay(h.at)} · {h.by}: {h.reason}

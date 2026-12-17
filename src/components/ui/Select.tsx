@@ -274,7 +274,7 @@ export function Select<T extends string>({
         }
       >
         {label}
-        {requiredMark ? <span className="ml-0.5 text-brand-600">*</span> : null}
+        {requiredMark ? <span className="ml-0.5 text-brand-800">*</span> : null}
       </span>
 
       <button

@@ -1,3 +1,4 @@
+import { formatNumber, formatPercent, formatRupiahShort } from '@/lib/format-number'
 import type { UserRole } from '@/types/auth'
 import type { DashboardView, MetricCardData } from '@/features/dashboard/dashboard-data'
 import type { CashEntry, PayableRow, ReceivableRow } from '@/features/keuangan/keuangan-data'
@@ -13,13 +14,6 @@ import { actualRendemen } from '@/features/produksi/produksi-data'
 import type { StockRow } from '@/features/persediaan/persediaan-data'
 import { isLowStock } from '@/features/persediaan/persediaan-data'
 import type { AuditLog } from '@/features/audit/audit-data'
-
-function idrShort(n: number): string {
-  if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(1)}M`
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}jt`
-  if (n >= 1_000) return `${(n / 1_000).toFixed(0)}rb`
-  return String(n)
-}
 
 type LiveInput = {
   role: UserRole
@@ -40,7 +34,7 @@ type LiveInput = {
 }
 
 export function buildLiveDashboard(input: LiveInput): DashboardView {
-  const low = input.stocks.filter(isLowStock)
+  const low = input.stocks.filter((s) => isLowStock(s))
   const openPurchases = input.purchases.filter(
     (p) => !isPurchaseReceivedForAp(p.stage) && !p.voidedAt,
   )
@@ -73,19 +67,19 @@ export function buildLiveDashboard(input: LiveInput): DashboardView {
     admin: [
       {
         label: 'Saldo kas',
-        value: idrShort(cashBal),
+        value: formatRupiahShort(cashBal),
         delta: `${input.cash.length} entri`,
         positive: cashBal >= 0
       },
       {
         label: 'Piutang terbuka',
-        value: idrShort(arSum),
+        value: formatRupiahShort(arSum),
         delta: `${arOpen.length} dok`,
         positive: arSum === 0
       },
       {
         label: 'Utang terbuka',
-        value: idrShort(apSum),
+        value: formatRupiahShort(apSum),
         delta: `${apOpen.length} dok`,
         positive: apSum === 0
       },
@@ -105,13 +99,13 @@ export function buildLiveDashboard(input: LiveInput): DashboardView {
       },
       {
         label: 'Nilai diterima',
-        value: idrShort(buyValue),
+        value: formatRupiahShort(buyValue),
         delta: 'bulan berjalan',
         positive: true
       },
       {
         label: 'Utang pemasok',
-        value: idrShort(apSum),
+        value: formatRupiahShort(apSum),
         delta: `${apOpen.length} terbuka`,
         positive: apSum === 0
       },
@@ -133,7 +127,7 @@ export function buildLiveDashboard(input: LiveInput): DashboardView {
       },
       {
         label: 'Rata-rata rendemen',
-        value: `${avgRend.toFixed(1)}%`,
+        value: formatPercent(avgRend),
         delta: 'batch selesai',
         positive: avgRend >= 60
       },
@@ -189,13 +183,13 @@ export function buildLiveDashboard(input: LiveInput): DashboardView {
       },
       {
         label: 'Nilai terkirim',
-        value: idrShort(saleValue),
+        value: formatRupiahShort(saleValue),
         delta: 'omzet',
         positive: true
       },
       {
         label: 'Piutang',
-        value: idrShort(arSum),
+        value: formatRupiahShort(arSum),
         delta: `${arOpen.length} dok`,
         positive: arSum === 0
       },
@@ -209,25 +203,25 @@ export function buildLiveDashboard(input: LiveInput): DashboardView {
     keuangan: [
       {
         label: 'Saldo kas',
-        value: idrShort(cashBal),
+        value: formatRupiahShort(cashBal),
         delta: 'posisi',
         positive: cashBal >= 0
       },
       {
         label: 'Piutang',
-        value: idrShort(arSum),
+        value: formatRupiahShort(arSum),
         delta: `${arOpen.length} terbuka`,
         positive: arSum === 0
       },
       {
         label: 'Utang',
-        value: idrShort(apSum),
+        value: formatRupiahShort(apSum),
         delta: `${apOpen.length} terbuka`,
         positive: apSum === 0
       },
       {
         label: 'Laba kotor kasar',
-        value: idrShort(saleValue - buyValue),
+        value: formatRupiahShort(saleValue - buyValue),
         delta: 'jual − beli',
         positive: saleValue >= buyValue
       },
@@ -282,8 +276,9 @@ export function buildLiveDashboard(input: LiveInput): DashboardView {
   const maxQty = Math.max(1, ...input.stocks.map((s) => s.qty))
   const stockRows = input.stocks.slice(0, 6).map((s) => ({
     label: `${s.name} · ${s.location}`,
-    value: `${s.qty.toLocaleString('id-ID')} ${s.unit}`,
+    value: `${formatNumber(s.qty)} ${s.unit}`,
     percent: Math.min(100, Math.round((s.qty / maxQty) * 100)),
+    note: `Minimum ${formatNumber(s.minQty)} ${s.unit}`,
     tone: (isLowStock(s) ? 'warn' : 'ok') as 'ok' | 'warn',
   }))
 

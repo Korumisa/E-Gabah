@@ -19,6 +19,7 @@ export type StockRow = {
   label: string
   value: string
   percent: number
+  note?: string
   tone?: 'ok' | 'warn'
 }
 

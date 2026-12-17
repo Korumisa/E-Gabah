@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/display-date'
 import { useMemo, useState } from 'react'
 import { FinanceFilterBar } from '@/components/keuangan/FinanceFilterBar'
 import { FinancePager } from '@/components/keuangan/FinancePager'
@@ -47,7 +48,7 @@ export function AuditPage() {
           <div>
             <h2 className="text-[14px] font-semibold text-ink">Audit log</h2>
             <p className="mt-0.5 text-[12.5px] text-muted">
-              Jejak aksi domain (append-only lokal)
+              Siapa mengubah apa, dan kapan. Catatan tidak bisa dihapus.
             </p>
           </div>
           <button
@@ -55,7 +56,7 @@ export function AuditPage() {
             onClick={() =>
               downloadCsv(
                 `audit-${new Date().toISOString().slice(0, 10)}.csv`,
-                ['ID', 'Waktu', 'Actor', 'Aksi', 'Entitas', 'Entity ID', 'Catatan'],
+                ['ID', 'Waktu', 'Pelaku', 'Aksi', 'Entitas', 'No. dokumen', 'Catatan'],
                 filtered.map((l) => [
                   l.id,
                   l.at,
@@ -79,7 +80,7 @@ export function AuditPage() {
             setSearch(v)
             setPage(1)
           }}
-          searchPlaceholder="Cari actor, aksi, ID…"
+          searchPlaceholder="Cari pelaku, aksi, ID…"
           filter={filter}
           filterLabel="Entitas"
           filterOptions={[
@@ -106,7 +107,7 @@ export function AuditPage() {
                 <FinanceListCard
                   key={row.id}
                   title={row.actor}
-                  subtitle={new Date(row.at).toLocaleString('id-ID')}
+                  subtitle={formatDateTime(row.at)}
                   badges={<StatusPill label={row.action} tone="neutral" />}
                   facts={[
                     { label: 'Entitas', value: row.entity },
@@ -119,9 +120,9 @@ export function AuditPage() {
           }
         >
           <FinanceThead>
-            <FinanceTh className="w-10">#</FinanceTh>
+            <FinanceTh className="w-10">No</FinanceTh>
             <FinanceTh>Waktu</FinanceTh>
-            <FinanceTh>Actor</FinanceTh>
+            <FinanceTh>Pelaku</FinanceTh>
             <FinanceTh>Aksi</FinanceTh>
             <FinanceTh>Entitas</FinanceTh>
             <FinanceTh>ID</FinanceTh>
@@ -136,8 +137,8 @@ export function AuditPage() {
                   <FinanceTd muted>
                     {rowNumber(safePage, PAGE_SIZE, index)}
                   </FinanceTd>
-                  <FinanceTd mono className="text-[11px]">
-                    {new Date(row.at).toLocaleString('id-ID')}
+                  <FinanceTd mono className="text-[12px]">
+                    {formatDateTime(row.at)}
                   </FinanceTd>
                   <FinanceTd>{row.actor}</FinanceTd>
                   <FinanceTd>
@@ -145,7 +146,7 @@ export function AuditPage() {
                   </FinanceTd>
                   <FinanceTd>{row.entity}</FinanceTd>
                   <FinanceTd mono>{row.entityId}</FinanceTd>
-                  <FinanceTd>{row.note || ','}</FinanceTd>
+                  <FinanceTd>{row.note || '—'}</FinanceTd>
                 </FinanceTr>
               ))
             )}

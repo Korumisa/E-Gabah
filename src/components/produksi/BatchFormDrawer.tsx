@@ -281,7 +281,7 @@ export function BatchFormDrawer({ open, nextId, onClose, onSave }: Props) {
             Batal
           </button>
           <button type="submit" className={`${primaryBtn} flex-1`}>
-            Simpan draft
+            Simpan draf
           </button>
         </footer>
       </form>

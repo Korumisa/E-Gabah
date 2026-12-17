@@ -1,3 +1,5 @@
+import { readDisplayPrefs } from '@/features/settings/app-settings'
+import { canAccessPath } from '@/features/nav/nav-config'
 import { useMemo, useState } from 'react'
 import { PortalNavbar } from '@/components/layout/PortalNavbar'
 import { useAuth } from '@/features/auth/AuthContext'
@@ -104,10 +106,15 @@ export function PortalPage() {
 
   const accessible = useMemo(() => {
     const role = user?.role
+    const home = readDisplayPrefs().defaultModule
     return APPS.filter((app) => {
       if (!app.roles?.length) return true
       return role ? app.roles.includes(role) : false
-    })
+    }).map((app) =>
+      app.id === 'egabah' && role && canAccessPath(role, home)
+        ? { ...app, path: home }
+        : app,
+    )
   }, [user?.role])
 
   const visibleFilters = useMemo(() => {
@@ -133,7 +140,7 @@ export function PortalPage() {
     })
   }, [accessible, activeFilter, query])
 
-  const displayName = (user?.name ?? 'Pengguna').toUpperCase()
+  const displayName = user?.name ?? 'Pengguna'
 
   return (
     <div className="min-h-screen bg-surface">

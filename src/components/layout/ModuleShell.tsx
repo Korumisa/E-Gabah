@@ -44,7 +44,7 @@ export function ModuleShell({
   })
 
   return (
-    <div className="flex h-screen overflow-hidden bg-surface">
+    <div className="flex h-dvh overflow-hidden bg-surface">
       {mobileNavOpen ? (
         <button
           type="button"
@@ -57,8 +57,8 @@ export function ModuleShell({
       <aside
         className={[
           'flex h-full w-[268px] shrink-0 flex-col border-r border-line bg-panel',
-          'fixed inset-y-0 left-0 z-40 transition-transform duration-200 ease-out md:static md:z-auto md:translate-x-0',
-          mobileNavOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0',
+          'fixed inset-y-0 left-0 z-40 transition-[transform,visibility] duration-200 ease-out md:visible md:static md:z-auto md:translate-x-0',
+          mobileNavOpen ? 'translate-x-0' : 'invisible -translate-x-full',
         ].join(' ')}
       >
         <div className="flex items-center gap-3 border-b border-line px-4 py-3.5">
@@ -73,7 +73,7 @@ export function ModuleShell({
           </div>
         </div>
 
-        <nav className="scrollbar-none flex-1 overflow-y-auto px-2.5 py-3.5">
+        <nav aria-label="Menu utama" className="scrollbar-none flex-1 overflow-y-auto px-2.5 py-3.5">
           <ul className="space-y-1">
             {visible.map((item) => (
               <li key={item.to}>

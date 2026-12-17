@@ -34,7 +34,7 @@ export function AppTopbar({ title, onMenuToggle, mobileNavOpen }: AppTopbarProps
         ) : null}
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-ink">{title}</p>
-          <p className="truncate text-[11px] text-muted capitalize">{formatToday()}</p>
+          <p className="truncate text-[12px] text-muted capitalize">{formatToday()}</p>
         </div>
       </div>
 

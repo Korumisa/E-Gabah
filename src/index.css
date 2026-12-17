@@ -49,6 +49,33 @@
   --color-muted: #9aaba1;
   --color-line: #2a3831;
   --color-panel: #171e1a;
+
+  /* Warna status: latar gelap, teks terang */
+  --color-amber-50: #2a2010;
+  --color-amber-100: #3a2b12;
+  --color-amber-200: #5a431a;
+  --color-amber-300: #7a5a1f;
+  --color-amber-700: #f0b65a;
+  --color-amber-800: #f3c274;
+  --color-amber-900: #f8d79f;
+  --color-amber-950: #fbe8c8;
+  --color-red-50: #2c1616;
+  --color-red-100: #3b1b1b;
+  --color-red-200: #5c2a2a;
+  --color-red-300: #7d3636;
+  --color-red-400: #a34747;
+  --color-red-600: #f08a8a;
+  --color-red-700: #f29b9b;
+  --color-red-800: #f6b5b5;
+  --color-slate-100: #222c27;
+  --color-slate-700: #c3d0c8;
+  --color-sky-50: #10222c;
+  --color-sky-800: #8fd0ee;
+  --color-violet-50: #1f1a30;
+  --color-violet-800: #c7b8f5;
+  --color-indigo-50: #1a1e33;
+  --color-indigo-800: #b5bff5;
+  --color-emerald-700: #7fd0ab;
 }
 
 [data-accent='blue'] {
@@ -284,6 +311,20 @@
   to {
     opacity: 1;
   }
+}
+
+/* Teks putih di tombol brand terlalu pudar saat tema gelap. */
+[data-theme='dark'] :is(.bg-brand-800, .bg-brand-700).text-white {
+  color: #0b1611;
+}
+
+[data-theme='dark'] .bg-red-700.text-white {
+  background-color: #b42323;
+}
+
+/* Pengaturan › Preferensi › Kepadatan: Padat */
+[data-density='compact'] table :is(th, td) {
+  padding-block: 0.4rem;
 }
 
 .leaflet-container {

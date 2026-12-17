@@ -1,3 +1,4 @@
+import { formatDisplayDate } from '@/lib/display-date'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { FinanceFilterBar } from '@/components/keuangan/FinanceFilterBar'
@@ -211,10 +212,10 @@ export function MutasiPage() {
       unit: selectedStock.unit,
       qty,
       fromLocation:
-        form.type === 'in' ? ',' : selectedStock.location,
+        form.type === 'in' ? '—' : selectedStock.location,
       toLocation:
         form.type === 'out'
-          ? ','
+          ? '—'
           : form.type === 'in'
             ? selectedStock.location
             : form.toLocation,
@@ -244,7 +245,7 @@ export function MutasiPage() {
               { label: 'Ke', value: row.toLocation },
             ]
     const ok = printBukti(`Bukti mutasi ${row.reference}`, [
-      { label: 'Tanggal', value: row.date },
+      { label: 'Tanggal', value: formatDisplayDate(row.date) },
       { label: 'Jenis', value: MOVEMENT_LABEL[row.type] },
       { label: 'SKU', value: row.sku },
       { label: 'Produk', value: row.productName },
@@ -252,7 +253,7 @@ export function MutasiPage() {
       { label: 'Jumlah', value: formatQty(row.qty, row.unit) },
       { label: 'Keterangan', value: row.note },
       { label: 'Oleh', value: row.actor },
-      { label: 'Bukti', value: row.receiptName ?? ',' },
+      { label: 'Bukti', value: row.receiptName ?? '—' },
     ])
     if (!ok) setToast('Izinkan popup untuk mencetak')
   }
@@ -261,7 +262,7 @@ export function MutasiPage() {
     if (row.type === 'in') {
       return (
         <div>
-          <p className="text-[11px] text-muted">Tujuan</p>
+          <p className="text-[12px] text-muted">Tujuan</p>
           <p className="text-[13px] font-medium text-ink">{row.toLocation}</p>
         </div>
       )
@@ -269,7 +270,7 @@ export function MutasiPage() {
     if (row.type === 'out') {
       return (
         <div>
-          <p className="text-[11px] text-muted">Asal</p>
+          <p className="text-[12px] text-muted">Asal</p>
           <p className="text-[13px] font-medium text-ink">{row.fromLocation}</p>
         </div>
       )
@@ -351,7 +352,7 @@ export function MutasiPage() {
                     />
                   }
                   facts={[
-                    { label: 'Tanggal', value: row.date },
+                    { label: 'Tanggal', value: formatDisplayDate(row.date) },
                     { label: 'SKU', value: row.sku },
                     {
                       label: 'Lokasi',
@@ -397,7 +398,7 @@ export function MutasiPage() {
                     {row.reference}
                   </FinanceTd>
                   <FinanceTd mono muted>
-                    {row.date}
+                    {formatDisplayDate(row.date)}
                   </FinanceTd>
                   <FinanceTd>
                     <StatusPill
@@ -407,7 +408,7 @@ export function MutasiPage() {
                   </FinanceTd>
                   <FinanceTd>
                     <p className="font-medium text-ink">{row.productName}</p>
-                    <p className="font-mono text-[11px] text-muted">{row.sku}</p>
+                    <p className="font-mono text-[12px] text-muted">{row.sku}</p>
                   </FinanceTd>
                   <FinanceTd>
                     <LocationCell row={row} />
@@ -423,6 +424,8 @@ export function MutasiPage() {
                       type="button"
                       onClick={() => setDetail(row)}
                       className="rounded-xl p-2 text-muted transition hover:bg-brand-50 hover:text-brand-800"
+                      aria-label="Lihat detail"
+                      title="Lihat detail"
                     >
                       <EyeIcon className="size-[18px]" />
                     </button>
@@ -556,7 +559,7 @@ function MutasiDetailDrawer({
       open
       onClose={onClose}
       title={row.reference}
-      subtitle={row.date}
+      subtitle={formatDisplayDate(row.date)}
       badge={
         <StatusPill label={MOVEMENT_LABEL[row.type]} tone={movementTone(row.type)} />
       }
@@ -586,7 +589,7 @@ function MutasiDetailDrawer({
         <DrawerFacts
           items={[
             ['Referensi', row.reference],
-            ['Tanggal', row.date],
+            ['Tanggal', formatDisplayDate(row.date)],
             ['Jenis', MOVEMENT_LABEL[row.type]],
             ...(row.type === 'in'
               ? ([['Tujuan', row.toLocation]] as Array<[string, string]>)
@@ -610,7 +613,7 @@ function MutasiDetailDrawer({
       <DrawerSection label="Bukti">
         {row.receiptName ? (
           <div className="rounded-xl border border-brand-200 bg-brand-50/70 px-3 py-2.5">
-            <p className="text-[11px] text-muted">Lampiran</p>
+            <p className="text-[12px] text-muted">Lampiran</p>
             <p className="num mt-1 truncate text-[13px] font-medium text-brand-900">
               {row.receiptName}
             </p>

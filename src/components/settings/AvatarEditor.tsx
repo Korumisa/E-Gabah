@@ -105,6 +105,7 @@ export function AvatarEditor({
         <input
           ref={fileRef}
           type="file"
+          aria-label="Pilih foto profil"
           accept="image/png,image/jpeg,image/webp"
           className="sr-only"
           onChange={(e) => {

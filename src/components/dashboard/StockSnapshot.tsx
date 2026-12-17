@@ -2,6 +2,7 @@ export type StockRow = {
   label: string
   value: string
   percent: number
+  note?: string
   tone?: 'ok' | 'warn'
 }
 
@@ -15,16 +16,16 @@ export function StockSnapshot({
   return (
     <section className="flex h-full w-full flex-col">
       <div className="mb-2.5 flex items-end justify-between gap-2 border-b border-line pb-2">
-        <h3 className="text-[11px] font-medium tracking-[0.08em] text-muted uppercase">
+        <h3 className="text-[14px] font-semibold text-ink">
           {title}
         </h3>
-        <span className="font-mono text-[10px] text-muted">hari ini</span>
+        <span className="text-[12px] text-muted">hari ini</span>
       </div>
 
       <ul className="flex flex-1 flex-col justify-between gap-2.5">
         {rows.map((row) => {
           const pct = Math.min(100, Math.max(0, row.percent))
-          const warn = row.tone === 'warn' || pct >= 85 || pct <= 20
+          const warn = row.tone === 'warn'
           return (
             <li key={row.label}>
               <div className="mb-1 flex items-baseline justify-between gap-2">
@@ -40,7 +41,16 @@ export function StockSnapshot({
                   style={{ width: `${pct}%` }}
                 />
               </div>
-              <p className="mt-1 font-mono text-[10px] text-muted">{pct}% kapasitas</p>
+              {row.note ? (
+                <p
+                  className={[
+                    'mt-1 text-[12px]',
+                    warn ? 'font-medium text-amber-800' : 'text-muted',
+                  ].join(' ')}
+                >
+                  {warn ? `Stok rendah, ${row.note.toLowerCase()}` : row.note}
+                </p>
+              ) : null}
             </li>
           )
         })}

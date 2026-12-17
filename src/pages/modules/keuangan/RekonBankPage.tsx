@@ -1,3 +1,4 @@
+import { formatDisplayDate } from '@/lib/display-date'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   FinanceModal,
@@ -181,7 +182,7 @@ export function RekonBankPage() {
               Import CSV mutasi bank, auto-match ke kas (±2 hari, nominal exact),
               match manual, abaikan, atau jurnal penyesuaian
             </p>
-            <p className="mt-1 text-[11px] text-muted">
+            <p className="mt-1 text-[12px] text-muted">
               Kolom CSV: tanggal (YYYY-MM-DD atau DD/MM/YYYY), deskripsi,
               jumlah atau debit/kredit, ref opsional
             </p>
@@ -227,7 +228,7 @@ export function RekonBankPage() {
             </p>
             <button
               type="button"
-              className="mt-3 inline-flex h-10 items-center rounded-xl bg-ink px-4 text-[13px] font-medium text-white transition hover:bg-ink/90"
+              className="mt-3 inline-flex h-10 items-center rounded-xl bg-brand-800 px-4 text-[13px] font-semibold text-white transition hover:bg-brand-900"
               onClick={() => setCreateOpen(true)}
             >
               Buat sesi pertama
@@ -251,7 +252,7 @@ export function RekonBankPage() {
               />
               <button
                 type="button"
-                className="inline-flex h-11 shrink-0 items-center rounded-xl bg-ink px-4 text-[13px] font-medium text-white transition hover:bg-ink/90"
+                className="inline-flex h-11 shrink-0 items-center rounded-xl bg-brand-800 px-4 text-[13px] font-semibold text-white transition hover:bg-brand-900"
                 onClick={() => setCreateOpen(true)}
               >
                 Sesi baru
@@ -262,7 +263,7 @@ export function RekonBankPage() {
 
         {activeSession ? (
           <>
-            <div className="mb-3 flex flex-wrap gap-2 text-[11px]">
+            <div className="mb-3 flex flex-wrap gap-2 text-[12px]">
               <StatusPill
                 label={`Matched: ${summary.matched}`}
                 tone="good"
@@ -323,7 +324,7 @@ export function RekonBankPage() {
                   sessionLines.map((line) => (
                     <FinanceListCard
                       key={line.id}
-                      title={line.date}
+                      title={formatDisplayDate(line.date)}
                       subtitle={line.memo}
                       badges={
                         <StatusPill
@@ -355,7 +356,7 @@ export function RekonBankPage() {
                             <>
                               <button
                                 type="button"
-                                className="text-left text-[11px] text-brand-800 underline"
+                                className="text-left text-[12px] text-brand-800 underline"
                                 onClick={() => {
                                   const err = acceptSuggestion(line.id)
                                   setToast(err ?? 'Saran diterima')
@@ -365,7 +366,7 @@ export function RekonBankPage() {
                               </button>
                               <button
                                 type="button"
-                                className="text-left text-[11px] text-muted underline"
+                                className="text-left text-[12px] text-muted underline"
                                 onClick={() => rejectSuggestion(line.id)}
                               >
                                 Tolak saran
@@ -376,7 +377,7 @@ export function RekonBankPage() {
                             <>
                               <button
                                 type="button"
-                                className="text-left text-[11px] underline"
+                                className="text-left text-[12px] underline"
                                 onClick={() => {
                                   setManualLineId(line.id)
                                   setManualCashId('')
@@ -386,14 +387,14 @@ export function RekonBankPage() {
                               </button>
                               <button
                                 type="button"
-                                className="text-left text-[11px] text-muted underline"
+                                className="text-left text-[12px] text-muted underline"
                                 onClick={() => ignoreLine(line.id)}
                               >
                                 Abaikan
                               </button>
                               <button
                                 type="button"
-                                className="text-left text-[11px] text-amber-800 underline"
+                                className="text-left text-[12px] text-amber-800 underline"
                                 onClick={() => {
                                   const err = postAdjustment(line.id, {
                                     memo: line.memo,
@@ -433,11 +434,11 @@ export function RekonBankPage() {
                 ) : (
                   sessionLines.map((line) => (
                     <FinanceTr key={line.id}>
-                      <FinanceTd>{line.date}</FinanceTd>
+                      <FinanceTd className="whitespace-nowrap">{formatDisplayDate(line.date)}</FinanceTd>
                       <FinanceTd>
                         <span className="line-clamp-2">{line.memo}</span>
                         {line.bankRef ? (
-                          <span className="block text-[10px] text-muted">
+                          <span className="block text-[12px] text-muted">
                             Ref {line.bankRef}
                           </span>
                         ) : null}
@@ -451,12 +452,12 @@ export function RekonBankPage() {
                           tone={LINE_STATUS_TONE[line.status]}
                         />
                         {line.suggestedCashEntryId ? (
-                          <span className="mt-1 block text-[10px] text-muted">
+                          <span className="mt-1 block text-[12px] text-muted">
                             Saran kas: {line.suggestedCashEntryId}
                           </span>
                         ) : null}
                         {line.cashEntryId ? (
-                          <span className="mt-1 block text-[10px] text-muted">
+                          <span className="mt-1 block text-[12px] text-muted">
                             Kas: {line.cashEntryId}
                           </span>
                         ) : null}
@@ -468,7 +469,7 @@ export function RekonBankPage() {
                             <>
                               <button
                                 type="button"
-                                className="text-left text-[11px] text-brand-800 underline"
+                                className="text-left text-[12px] text-brand-800 underline"
                                 onClick={() => {
                                   const err = acceptSuggestion(line.id)
                                   setToast(err ?? 'Saran diterima')
@@ -478,7 +479,7 @@ export function RekonBankPage() {
                               </button>
                               <button
                                 type="button"
-                                className="text-left text-[11px] text-muted underline"
+                                className="text-left text-[12px] text-muted underline"
                                 onClick={() => rejectSuggestion(line.id)}
                               >
                                 Tolak saran
@@ -489,7 +490,7 @@ export function RekonBankPage() {
                             <>
                               <button
                                 type="button"
-                                className="text-left text-[11px] underline"
+                                className="text-left text-[12px] underline"
                                 onClick={() => {
                                   setManualLineId(line.id)
                                   setManualCashId('')
@@ -499,14 +500,14 @@ export function RekonBankPage() {
                               </button>
                               <button
                                 type="button"
-                                className="text-left text-[11px] text-muted underline"
+                                className="text-left text-[12px] text-muted underline"
                                 onClick={() => ignoreLine(line.id)}
                               >
                                 Abaikan
                               </button>
                               <button
                                 type="button"
-                                className="text-left text-[11px] text-amber-800 underline"
+                                className="text-left text-[12px] text-amber-800 underline"
                                 onClick={() => {
                                   const err = postAdjustment(line.id, {
                                     memo: line.memo,
@@ -594,7 +595,7 @@ export function RekonBankPage() {
             onChange={setManualCashId}
           />
           {cashOptions.length === 0 ? (
-            <p className="mt-2 text-[11px] text-muted">
+            <p className="mt-2 text-[12px] text-muted">
               Tidak ada kas unmatched di rentang sesi. Pastikan nominal &
               tanggal sesuai (signed:{' '}
               {manualLineId
@@ -602,7 +603,7 @@ export function RekonBankPage() {
                     sessionLines.find((l) => l.id === manualLineId)?.amount ??
                       0,
                   )
-                : ','}
+                : '—'}
               ).
             </p>
           ) : null}

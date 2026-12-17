@@ -287,20 +287,20 @@ export function QcPage() {
                     </FinanceTd>
                     <FinanceTd>
                       <span className="font-medium">{purchase.id}</span>
-                      <span className="mt-0.5 block text-[11px] text-muted">
-                        {supplier?.name ?? ','} · {purchase.grain}
+                      <span className="mt-0.5 block text-[12px] text-muted">
+                        {supplier?.name ?? '—'} · {purchase.grain}
                       </span>
                     </FinanceTd>
                     <FinanceTd mono align="right" muted>
-                      {qc ? `${formatNumber(qc.moisture)}%` : ','}
+                      {qc ? `${formatNumber(qc.moisture)}%` : '—'}
                     </FinanceTd>
                     <FinanceTd mono align="right" muted>
-                      {qc ? `${formatNumber(qc.impurity)}%` : ','}
+                      {qc ? `${formatNumber(qc.impurity)}%` : '—'}
                     </FinanceTd>
                     <FinanceTd mono align="right" muted>
-                      {qc ? `${formatNumber(qc.brokenPct)}%` : ','}
+                      {qc ? `${formatNumber(qc.brokenPct)}%` : '—'}
                     </FinanceTd>
-                    <FinanceTd mono>{qc?.grade ?? ','}</FinanceTd>
+                    <FinanceTd mono>{qc?.grade ?? '—'}</FinanceTd>
                     <FinanceTd>
                       <StatusPill label={qcLabel(qc)} tone={qcTone(qc)} />
                     </FinanceTd>
@@ -308,7 +308,7 @@ export function QcPage() {
                       <button
                         type="button"
                         onClick={() => setOpenId(purchase.id)}
-                        className="rounded-xl px-3 py-1.5 text-[13px] font-medium text-brand-800 transition hover:bg-brand-50"
+                        className="rounded-lg border border-line px-2.5 py-1 text-[13px] font-medium text-brand-800 transition hover:border-brand-300 hover:bg-brand-50"
                       >
                         {qc ? 'Ubah' : 'Isi'}
                       </button>
@@ -403,7 +403,7 @@ function QcDrawer({
       open
       onClose={onClose}
       title={purchase.lotId!}
-      subtitle={`${purchase.id} · ${supplier?.name ?? ','}`}
+      subtitle={`${purchase.id} · ${supplier?.name ?? '—'}`}
       badge={<StatusPill label={qcLabel(qc)} tone={qcTone(qc)} />}
       footer={
         canEdit ? (

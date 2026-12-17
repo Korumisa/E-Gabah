@@ -1,3 +1,4 @@
+import { formatNumber } from '@/lib/format-number'
 import { useMemo, useState } from 'react'
 import { AbsensiMonthChart } from '@/components/absensi/AbsensiMonthChart'
 import { ActivityTable } from '@/components/dashboard/ActivityTable'
@@ -219,7 +220,7 @@ export function DashboardPage() {
     <div className="space-y-2.5">
       <DashboardGreeting />
 
-      <section className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid grid-cols-2 gap-2.5 xl:grid-cols-4">
         {cards.map((metric) => (
           <MetricCard key={metric.label} metric={metric} />
         ))}
@@ -280,7 +281,7 @@ export function DashboardPage() {
                     <li key={row.sku + row.location} className="flex items-baseline justify-between gap-3 text-[13px]">
                       <span className="min-w-0 truncate text-ink">{row.name}</span>
                       <span className="shrink-0 text-muted">
-                        {row.qty.toLocaleString('id-ID')} {row.unit} · {row.location}
+                        {formatNumber(row.qty)} {row.unit} · {row.location}
                       </span>
                     </li>
                   ))

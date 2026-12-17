@@ -33,7 +33,7 @@ export const secondaryBtn =
   'inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-line bg-panel px-4 text-[13px] font-medium text-ink transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-900'
 
 export const sectionLabel =
-  'text-[11px] font-medium tracking-[0.08em] text-muted uppercase'
+  'text-[12px] font-medium text-muted'
 
 /** Highlight baris terpilih, aksen kiri, tanpa wash penuh yang melelahkan. */
 export const activeRowClass =
@@ -53,7 +53,7 @@ export function PageIntro({
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-[15px] font-semibold tracking-tight text-ink">{title}</h2>
         {typeof count === 'number' ? (
-          <span className="num rounded-lg bg-surface px-2 py-0.5 text-[11px] font-medium text-muted">
+          <span className="num rounded-lg bg-surface px-2 py-0.5 text-[12px] font-medium text-muted">
             {count}
           </span>
         ) : null}
@@ -121,7 +121,7 @@ export function HeroAmount({
       >
         {amount}
       </p>
-      {hint ? <p className="num mt-2 text-[11px] text-muted">{hint}</p> : null}
+      {hint ? <p className="num mt-2 text-[12px] text-muted">{hint}</p> : null}
     </div>
   )
 }
@@ -137,9 +137,9 @@ export function FactList({
       {rows.map(([label, value]) => (
         <div
           key={label}
-          className="rounded-xl border border-line/70 bg-white/60 px-3 py-2.5"
+          className="rounded-xl border border-line/70 bg-panel px-3 py-2.5"
         >
-          <dt className="text-[11px] text-muted">{label}</dt>
+          <dt className="text-[12px] text-muted">{label}</dt>
           <dd className="num mt-1 truncate text-[13px] font-medium text-ink">{value}</dd>
         </div>
       ))}
@@ -204,9 +204,9 @@ export function QueueGroup({
       <div className="mb-2.5 flex items-baseline justify-between gap-2">
         <div>
           <p className={sectionLabel}>{title}</p>
-          {hint ? <p className="mt-0.5 text-[11px] text-muted">{hint}</p> : null}
+          {hint ? <p className="mt-0.5 text-[12px] text-muted">{hint}</p> : null}
         </div>
-        <span className="num rounded-md bg-surface px-1.5 py-0.5 text-[11px] font-medium text-muted">
+        <span className="num rounded-md bg-surface px-1.5 py-0.5 text-[12px] font-medium text-muted">
           {count}
         </span>
       </div>
@@ -248,7 +248,7 @@ export function QueueItem({
           compact ? 'py-2' : 'py-2.5',
           active
             ? 'border-brand-300 bg-brand-50 shadow-[inset_3px_0_0_0_var(--color-brand-600)]'
-            : 'border-line/80 bg-white hover:border-brand-200 hover:bg-surface/70',
+            : 'border-line/80 bg-panel hover:border-brand-200 hover:bg-surface/70',
         ].join(' ')}
       >
         <div className="flex items-center justify-between gap-2">
@@ -260,11 +260,11 @@ export function QueueItem({
           >
             {id}
           </span>
-          {meta ? <span className="num text-[11px] text-muted">{meta}</span> : null}
+          {meta ? <span className="num text-[12px] text-muted">{meta}</span> : null}
         </div>
         <p className="mt-1 truncate text-[13px] font-medium text-ink">{title}</p>
         {!compact && subtitle ? (
-          <p className="num mt-0.5 truncate text-[11px] text-muted">{subtitle}</p>
+          <p className="num mt-0.5 truncate text-[12px] text-muted">{subtitle}</p>
         ) : null}
       </button>
     </li>
@@ -303,7 +303,7 @@ export function PartnerCard({
         'min-w-[148px] flex-1 rounded-xl border px-3 py-2.5 text-left transition sm:min-w-[160px]',
         active
           ? 'border-brand-300 bg-brand-50 shadow-[inset_0_-2px_0_0_var(--color-brand-600)]'
-          : 'border-line/80 bg-white hover:border-brand-200 hover:bg-surface/60',
+          : 'border-line/80 bg-panel hover:border-brand-200 hover:bg-surface/60',
       ].join(' ')}
     >
       <p className="truncate text-[12px] font-medium text-ink">{name}</p>
@@ -313,7 +313,7 @@ export function PartnerCard({
       <div className="mt-2">
         <ProgressBar value={progress} />
       </div>
-      <p className="num mt-1.5 truncate text-[11px] text-muted">{hint}</p>
+      <p className="num mt-1.5 truncate text-[12px] text-muted">{hint}</p>
     </button>
   )
 }
@@ -350,7 +350,7 @@ export function SearchInput({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="h-10 w-full rounded-xl border border-line bg-surface/40 py-2 pr-3 pl-9 text-[13px] text-ink outline-none placeholder:text-muted/70 transition focus:border-brand-600 focus:bg-white focus:ring-2 focus:ring-brand-100"
+        className="h-10 w-full rounded-xl border border-line bg-surface/40 py-2 pr-3 pl-9 text-[13px] text-ink outline-none placeholder:text-muted/70 transition focus:border-brand-600 focus:bg-panel focus:ring-2 focus:ring-brand-100"
       />
     </div>
   )
@@ -384,7 +384,7 @@ export function FilterPills<T extends string>({
             {opt.label}
             {typeof opt.count === 'number' ? (
               <span
-                className={['num text-[10px]', active ? 'text-white/75' : 'text-muted/80'].join(
+                className={['num text-[12px]', active ? 'text-white/75' : 'text-muted/80'].join(
                   ' ',
                 )}
               >
@@ -478,7 +478,7 @@ export function FilterDropdown<T extends string>({
           }
         }}
         className={[
-          'inline-flex h-10 items-center gap-2 rounded-xl border bg-white pr-2.5 pl-3 text-[13px] transition',
+          'inline-flex h-10 items-center gap-2 rounded-xl border bg-panel pr-2.5 pl-3 text-[13px] transition',
           open ? 'border-brand-600 ring-2 ring-brand-100' : 'border-line hover:border-brand-300',
         ].join(' ')}
       >
@@ -497,7 +497,7 @@ export function FilterDropdown<T extends string>({
         <span className="hidden text-muted sm:inline">{label}:</span>
         <span className="font-medium whitespace-nowrap text-ink">{current?.label}</span>
         {typeof current?.count === 'number' ? (
-          <span className="num rounded-md bg-brand-800 px-1.5 text-[10px] leading-4 text-white">
+          <span className="num rounded-md bg-brand-800 px-1.5 text-[12px] leading-4 text-white">
             {current.count}
           </span>
         ) : null}
@@ -512,7 +512,7 @@ export function FilterDropdown<T extends string>({
           role="listbox"
           aria-label={label}
           onKeyDown={onListKeyDown}
-          className="absolute top-full right-0 z-30 mt-1.5 w-60 rounded-xl border border-line bg-white p-1 shadow-[0_16px_40px_rgba(20,32,25,0.16)]"
+          className="absolute top-full right-0 z-30 mt-1.5 w-60 rounded-xl border border-line bg-panel p-1 shadow-[0_16px_40px_rgba(20,32,25,0.16)]"
         >
           {options.map((opt) => {
             const selected = opt.id === value
@@ -534,7 +534,7 @@ export function FilterDropdown<T extends string>({
                 />
                 <span className="flex-1">{opt.label}</span>
                 {typeof opt.count === 'number' ? (
-                  <span className="num text-[11px] text-muted">{opt.count}</span>
+                  <span className="num text-[12px] text-muted">{opt.count}</span>
                 ) : null}
                 <span className="flex size-4 items-center justify-center text-brand-700">
                   {selected ? <CheckIcon className="size-3.5" /> : null}

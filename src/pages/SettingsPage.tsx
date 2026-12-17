@@ -1,3 +1,4 @@
+import { canAccessPath } from '@/features/nav/nav-config'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { TextAreaField } from '@/components/keuangan/FinanceModal'
 import { FinanceToast } from '@/components/keuangan/FinanceToast'
@@ -146,13 +147,26 @@ type SecurityForm = {
 const TABS: Array<{ id: SettingsTab; label: string; hint: string }> = [
   { id: 'profil', label: 'Profil', hint: 'Identitas & kontak Anda' },
   { id: 'perusahaan', label: 'Perusahaan', hint: 'Legal, alamat, rekening' },
-  { id: 'keuangan', label: 'Keuangan', hint: 'PPN, tempo, akun default' },
-  { id: 'stok', label: 'Persediaan', hint: 'Valuasi & gudang' },
-  { id: 'dokumen', label: 'Dokumen & cetak', hint: 'Prefix & kop bukti' },
+  { id: 'keuangan', label: 'Keuangan', hint: 'PPN, tempo, bukti wajib' },
+  { id: 'stok', label: 'Persediaan', hint: 'Gudang & timbang' },
+  { id: 'dokumen', label: 'Dokumen & cetak', hint: 'Nomor & bukti cetak' },
   { id: 'preferensi', label: 'Preferensi', hint: 'Tema & tampilan' },
   { id: 'notifikasi', label: 'Notifikasi', hint: 'Peringatan operasional' },
   { id: 'keamanan', label: 'Keamanan', hint: 'Kata sandi & 2FA' },
   { id: 'sesi', label: 'Sesi', hint: 'Perangkat & keluar' },
+]
+
+/** Data perusahaan dipakai bersama; server hanya menerima perubahan dari admin. */
+const ADMIN_TABS: SettingsTab[] = ['perusahaan', 'keuangan', 'stok', 'dokumen']
+
+const START_PAGES = [
+  { value: '/app/dashboard', label: 'Dashboard' },
+  { value: '/app/inbox', label: 'Kotak masuk' },
+  { value: '/app/pembelian', label: 'Pembelian' },
+  { value: '/app/produksi', label: 'Produksi' },
+  { value: '/app/persediaan', label: 'Persediaan' },
+  { value: '/app/penjualan', label: 'Penjualan' },
+  { value: '/app/keuangan', label: 'Keuangan' },
 ]
 
 const STORAGE_KEY = 'egabah.settings.v2'
@@ -207,8 +221,8 @@ function BackupDataCard({ notify }: { notify: (msg: string) => void }) {
   return (
     <>
       <SectionCard
-        title="Backup & restore"
-        description="Unduh/restore seluruh data lokal (JSON) sebelum pindah ke Supabase/Firebase."
+        title="Cadangkan & pulihkan"
+        description="Unduh atau pulihkan seluruh data lokal (JSON) sebagai cadangan."
         footer={
           <div className="flex flex-wrap justify-end gap-2">
             <button
@@ -231,6 +245,7 @@ function BackupDataCard({ notify }: { notify: (msg: string) => void }) {
             <input
               ref={fileRef}
               type="file"
+              aria-label="Pilih berkas cadangan"
               accept="application/json,.json"
               className="hidden"
               onChange={async (e) => {
@@ -259,7 +274,7 @@ function BackupDataCard({ notify }: { notify: (msg: string) => void }) {
 
       <ConfirmDialog
         open={pendingPayload !== null}
-        title="Restore backup?"
+        title="Pulihkan cadangan?"
         description={
           pendingName
             ? `File “${pendingName}” akan menimpa data lokal (pembelian, stok, kas, dll.). Tindakan ini tidak bisa dibatalkan.`
@@ -312,7 +327,7 @@ function SectionCard({
 }
 
 function FieldHint({ children }: { children: ReactNode }) {
-  return <p className="mt-1.5 text-[11.5px] leading-snug text-muted">{children}</p>
+  return <p className="mt-1.5 text-[12px] leading-snug text-muted">{children}</p>
 }
 
 function SaveBar({
@@ -349,7 +364,7 @@ function SaveBar({
           type="button"
           disabled={!dirty || busy}
           onClick={onReset}
-          className="h-10 rounded-xl border border-line px-3.5 text-[13px] font-medium text-ink transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
+          className="h-10 rounded-xl border border-line px-3.5 text-[13px] font-medium text-ink transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40"
         >
           Batalkan
         </button>
@@ -381,6 +396,9 @@ export function SettingsPage() {
   const { user, logout } = useAuth()
   const stored = useMemo(() => loadStored(), [])
   const [tab, setTab] = useState<SettingsTab>('profil')
+  const visibleTabs = TABS.filter(
+    (item) => user?.role === 'admin' || !ADMIN_TABS.includes(item.id),
+  )
   const [toast, setToast] = useState<string | null>(null)
   const [cloudAlert, setCloudAlert] = useState<string | null>(null)
   const [passwordError, setPasswordError] = useState<string>()
@@ -448,8 +466,8 @@ export function SettingsPage() {
     lowStockPct: stored.stock?.lowStockPct ?? '10',
     allowNegative: stored.stock?.allowNegative ?? false,
     autoConfirmWeigh: stored.stock?.autoConfirmWeigh ?? false,
-    taraPerSack: stored.stock?.taraPerSack ?? '0,25',
-    varianceTolerance: stored.stock?.varianceTolerance ?? '5',
+    taraPerSack: stored.stock?.taraPerSack ?? '1',
+    varianceTolerance: stored.stock?.varianceTolerance ?? '3',
   }
 
   const defaultDocs: DocForm = {
@@ -485,7 +503,7 @@ export function SettingsPage() {
     stockLow: stored.notif?.stockLow ?? true,
     newOrder: stored.notif?.newOrder ?? true,
     paymentReceived: stored.notif?.paymentReceived ?? true,
-    weighConfirm: stored.notif?.weighConfirm ?? false,
+    weighConfirm: stored.notif?.weighConfirm ?? true,
     browserPush: stored.notif?.browserPush ?? false,
     weeklyReport: stored.notif?.weeklyReport ?? true,
   }
@@ -597,7 +615,7 @@ export function SettingsPage() {
                 {profile.name || user?.name}
               </h2>
               <StatusPill
-                label={user ? ROLE_LABELS[user.role] : ','}
+                label={user ? ROLE_LABELS[user.role] : '—'}
                 tone="good"
               />
             </div>
@@ -616,11 +634,11 @@ export function SettingsPage() {
 
       <div className="grid gap-3 lg:grid-cols-[232px_minmax(0,1fr)]">
         <nav className="h-fit rounded-2xl border border-line bg-panel p-2 lg:sticky lg:top-0">
-          <p className="px-2.5 py-2 text-[11px] font-medium tracking-[0.08em] text-muted uppercase">
+          <p className="px-2.5 py-2 text-[12px] font-medium text-muted">
             Menu pengaturan
           </p>
           <ul className="space-y-0.5">
-            {TABS.map((item) => {
+            {visibleTabs.map((item) => {
               const active = tab === item.id
               return (
                 <li key={item.id}>
@@ -637,8 +655,8 @@ export function SettingsPage() {
                     <span className="text-[13px] font-medium">{item.label}</span>
                     <span
                       className={[
-                        'mt-0.5 text-[11.5px]',
-                        active ? 'text-brand-700/80' : 'text-muted',
+                        'mt-0.5 text-[12px]',
+                        active ? 'text-brand-800' : 'text-muted',
                       ].join(' ')}
                     >
                       {item.hint}
@@ -744,25 +762,6 @@ export function SettingsPage() {
                       setProfile((p) => ({ ...p, phone: e.target.value }))
                     }
                   />
-                  <Select
-                    label="Zona waktu"
-                    value={profile.timezone}
-                    options={[
-                      { value: 'Asia/Jakarta', label: 'WIB · Asia/Jakarta' },
-                      { value: 'Asia/Makassar', label: 'WITA · Asia/Makassar' },
-                      { value: 'Asia/Jayapura', label: 'WIT · Asia/Jayapura' },
-                    ]}
-                    onChange={(timezone) => setProfile((p) => ({ ...p, timezone }))}
-                  />
-                  <Select
-                    label="Bahasa profil"
-                    value={profile.locale}
-                    options={[
-                      { value: 'id', label: 'Bahasa Indonesia' },
-                      { value: 'en', label: 'English' },
-                    ]}
-                    onChange={(locale) => setProfile((p) => ({ ...p, locale }))}
-                  />
                 </div>
                 <TextAreaField
                   id="set-bio"
@@ -825,7 +824,7 @@ export function SettingsPage() {
           {tab === 'perusahaan' ? (
             <SectionCard
               title="Profil organisasi"
-              description="Identitas usaha, kontak, bank, dan tahun buku. Muncul di faktur dan laporan."
+              description="Identitas usaha, kontak, dan bank. Muncul di bukti cetak."
               footer={
                 <SaveBar
                   dirty={dirty.company}
@@ -898,15 +897,6 @@ export function SettingsPage() {
                   }
                 />
                 <TextField
-                  id="co-fiscal"
-                  label="Awal tahun buku (MM-DD)"
-                  value={company.fiscalStart}
-                  onChange={(e) =>
-                    setCompany((c) => ({ ...c, fiscalStart: e.target.value }))
-                  }
-                  placeholder="01-01"
-                />
-                <TextField
                   id="co-city"
                   label="Kota"
                   value={company.city}
@@ -928,14 +918,6 @@ export function SettingsPage() {
                   value={company.postal}
                   onChange={(e) =>
                     setCompany((c) => ({ ...c, postal: e.target.value }))
-                  }
-                />
-                <TextField
-                  id="co-wh"
-                  label="Gudang default"
-                  value={company.warehouse}
-                  onChange={(e) =>
-                    setCompany((c) => ({ ...c, warehouse: e.target.value }))
                   }
                 />
                 <TextField
@@ -1016,7 +998,7 @@ export function SettingsPage() {
           {tab === 'keuangan' ? (
             <SectionCard
               title="Pengaturan akuntansi"
-              description="PPN, tempo bayar, akun, dan wajib bukti."
+              description="PPN, tempo bayar, dan bukti wajib. Akun dan kunci periode diatur di modul Keuangan."
               footer={
                 <SaveBar
                   dirty={dirty.finance}
@@ -1031,18 +1013,11 @@ export function SettingsPage() {
             >
               <div className="grid gap-3 sm:grid-cols-2">
                 <Select
-                  label="Mata uang default"
-                  value={finance.currency}
-                  options={[{ value: 'idr', label: 'Rupiah (IDR)' }]}
-                  onChange={(currency) => setFinance((f) => ({ ...f, currency }))}
-                />
-                <Select
                   label="Tarif PPN default"
                   value={finance.ppnRate}
                   options={[
                     { value: '0', label: '0% (non-PPN)' },
                     { value: '11', label: '11%' },
-                    { value: '12', label: '12%' },
                   ]}
                   onChange={(ppnRate) => setFinance((f) => ({ ...f, ppnRate }))}
                 />
@@ -1060,10 +1035,10 @@ export function SettingsPage() {
                   }
                 />
                 <Select
-                  label="Grace overdue"
+                  label="Masa toleransi setelah jatuh tempo"
                   value={finance.overdueGraceDays}
                   options={[
-                    { value: '0', label: 'Tanpa grace' },
+                    { value: '0', label: 'Langsung terlambat' },
                     { value: '3', label: '3 hari' },
                     { value: '7', label: '7 hari' },
                   ]}
@@ -1071,49 +1046,8 @@ export function SettingsPage() {
                     setFinance((f) => ({ ...f, overdueGraceDays }))
                   }
                 />
-                <TextField
-                  id="fin-ar"
-                  label="Akun piutang default"
-                  value={finance.arAccount}
-                  onChange={(e) =>
-                    setFinance((f) => ({ ...f, arAccount: e.target.value }))
-                  }
-                />
-                <TextField
-                  id="fin-ap"
-                  label="Akun utang default"
-                  value={finance.apAccount}
-                  onChange={(e) =>
-                    setFinance((f) => ({ ...f, apAccount: e.target.value }))
-                  }
-                />
-                <TextField
-                  id="fin-cash"
-                  label="Akun kas/bank default"
-                  value={finance.cashAccount}
-                  onChange={(e) =>
-                    setFinance((f) => ({ ...f, cashAccount: e.target.value }))
-                  }
-                  className="sm:col-span-2"
-                />
               </div>
               <SwitchBlock>
-                <Switch
-                  id="fin-ppn"
-                  label="Sertakan PPN otomatis di dokumen baru"
-                  checked={finance.includePpnDefault}
-                  onChange={(includePpnDefault) =>
-                    setFinance((f) => ({ ...f, includePpnDefault }))
-                  }
-                />
-                <Switch
-                  id="fin-lock"
-                  label="Kunci periode buku (cegah edit transaksi lama)"
-                  checked={finance.lockPeriod}
-                  onChange={(lockPeriod) =>
-                    setFinance((f) => ({ ...f, lockPeriod }))
-                  }
-                />
                 <Switch
                   id="fin-rcpt-pay"
                   label="Wajib bukti saat bayar / terima bayar"
@@ -1137,7 +1071,7 @@ export function SettingsPage() {
           {tab === 'stok' ? (
             <SectionCard
               title="Persediaan & timbang"
-              description="Valuasi stok, gudang default, dan toleransi timbang gabah."
+              description="Gudang utama, ambang stok rendah, dan standar timbang gabah."
               footer={
                 <SaveBar
                   dirty={dirty.stock}
@@ -1151,23 +1085,6 @@ export function SettingsPage() {
               }
             >
               <div className="grid gap-3 sm:grid-cols-2">
-                <Select
-                  label="Metode valuasi"
-                  value={stock.valuation}
-                  options={[
-                    {
-                      value: 'average',
-                      label: 'Rata-rata tertimbang',
-                      description: 'Umum untuk beras & gabah',
-                    },
-                    {
-                      value: 'fifo',
-                      label: 'FIFO',
-                      description: 'Masuk pertama keluar pertama',
-                    },
-                  ]}
-                  onChange={(valuation) => setStock((s) => ({ ...s, valuation }))}
-                />
                 <TextField
                   id="st-loc"
                   label="Lokasi / gudang default"
@@ -1217,22 +1134,6 @@ export function SettingsPage() {
                     setStock((s) => ({ ...s, lowStockAlert }))
                   }
                 />
-                <Switch
-                  id="st-neg"
-                  label="Izinkan stok negatif (tidak disarankan)"
-                  checked={stock.allowNegative}
-                  onChange={(allowNegative) =>
-                    setStock((s) => ({ ...s, allowNegative }))
-                  }
-                />
-                <Switch
-                  id="st-auto"
-                  label="Auto-konfirmasi berat bila selisih dalam toleransi"
-                  checked={stock.autoConfirmWeigh}
-                  onChange={(autoConfirmWeigh) =>
-                    setStock((s) => ({ ...s, autoConfirmWeigh }))
-                  }
-                />
               </SwitchBlock>
             </SectionCard>
           ) : null}
@@ -1253,18 +1154,10 @@ export function SettingsPage() {
                 />
               }
             >
-              <div className="grid gap-3 sm:grid-cols-3">
-                <TextField
-                  id="doc-ar"
-                  label="Prefix tagihan / AR"
-                  value={docs.invoicePrefix}
-                  onChange={(e) =>
-                    setDocs((d) => ({ ...d, invoicePrefix: e.target.value }))
-                  }
-                />
+              <div className="grid gap-3 sm:grid-cols-2">
                 <TextField
                   id="doc-pb"
-                  label="Prefix pembelian"
+                  label="Awalan nomor pembelian"
                   value={docs.purchasePrefix}
                   onChange={(e) =>
                     setDocs((d) => ({ ...d, purchasePrefix: e.target.value }))
@@ -1272,7 +1165,7 @@ export function SettingsPage() {
                 />
                 <TextField
                   id="doc-so"
-                  label="Prefix order jual"
+                  label="Awalan nomor order jual"
                   value={docs.orderPrefix}
                   onChange={(e) =>
                     setDocs((d) => ({ ...d, orderPrefix: e.target.value }))
@@ -1280,7 +1173,7 @@ export function SettingsPage() {
                 />
               </div>
               <Select
-                label="Salinan cetak default"
+                label="Jumlah salinan cetak"
                 value={docs.copyCount}
                 options={[
                   { value: '1', label: '1 lembar' },
@@ -1398,7 +1291,7 @@ export function SettingsPage() {
                           <span className="block text-[13px] font-semibold text-ink">
                             {opt.label}
                           </span>
-                          <span className="mt-0.5 block text-[11.5px] text-muted">
+                          <span className="mt-0.5 block text-[12px] text-muted">
                             {opt.hint}
                           </span>
                         </button>
@@ -1485,7 +1378,7 @@ export function SettingsPage() {
 
               <SectionCard
                 title="Preferensi tampilan"
-                description="Bahasa, format, dan perilaku UI di perangkat ini."
+                description="Format, kepadatan tabel, dan perilaku aplikasi untuk akun Anda."
                 footer={
                   <SaveBar
                     dirty={dirty.prefs}
@@ -1506,17 +1399,6 @@ export function SettingsPage() {
                 }
               >
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <Select
-                    label="Bahasa UI"
-                    value={prefs.language}
-                    options={[
-                      { value: 'id', label: 'Bahasa Indonesia' },
-                      { value: 'en', label: 'English' },
-                    ]}
-                    onChange={(language) =>
-                      setPrefs((p) => ({ ...p, language }))
-                    }
-                  />
                   <Select
                     label="Format tanggal"
                     value={prefs.dateFormat}
@@ -1552,7 +1434,7 @@ export function SettingsPage() {
                     }
                   />
                   <Select
-                    label="Kepadatan UI"
+                    label="Kepadatan tabel"
                     value={prefs.density}
                     options={[
                       { value: 'comfortable', label: 'Nyaman' },
@@ -1563,15 +1445,11 @@ export function SettingsPage() {
                     }
                   />
                   <Select
-                    label="Halaman awal setelah login"
+                    label="Halaman awal E-Gabah"
                     value={prefs.defaultModule}
-                    options={[
-                      { value: '/app/dashboard', label: 'Dashboard' },
-                      { value: '/app/pembelian', label: 'Pembelian' },
-                      { value: '/app/penjualan', label: 'Penjualan' },
-                      { value: '/app/persediaan', label: 'Persediaan' },
-                      { value: '/app/keuangan', label: 'Keuangan' },
-                    ]}
+                    options={START_PAGES.filter(
+                      (page) => user && canAccessPath(user.role, page.value),
+                    )}
                     onChange={(defaultModule) =>
                       setPrefs((p) => ({ ...p, defaultModule }))
                     }
@@ -1580,7 +1458,7 @@ export function SettingsPage() {
                 <SwitchBlock>
                   <Switch
                     id="pref-del"
-                    label="Konfirmasi sebelum menghapus dokumen"
+                    label="Minta konfirmasi sebelum menghapus catatan kas"
                     checked={prefs.confirmDelete}
                     onChange={(confirmDelete) =>
                       setPrefs((p) => ({ ...p, confirmDelete }))
@@ -1588,7 +1466,7 @@ export function SettingsPage() {
                   />
                   <Switch
                     id="pref-sound"
-                    label="Suara umpan balik aksi (simpan / error)"
+                    label="Bunyi saat aksi berhasil atau gagal"
                     checked={prefs.soundFeedback}
                     onChange={(soundFeedback) =>
                       setPrefs((p) => ({ ...p, soundFeedback }))
@@ -1602,7 +1480,7 @@ export function SettingsPage() {
           {tab === 'notifikasi' ? (
             <SectionCard
               title="Notifikasi operasional"
-              description="Pilih peringatan yang masuk ke bell dan email ringkas."
+              description="Pilih peringatan yang muncul di ikon lonceng."
               footer={
                 <SaveBar
                   dirty={dirty.notif}
@@ -1616,22 +1494,6 @@ export function SettingsPage() {
               }
             >
               <SwitchBlock>
-                <Switch
-                  id="n-digest"
-                  label="Ringkasan harian lewat email"
-                  checked={notif.emailDigest}
-                  onChange={(emailDigest) =>
-                    setNotif((n) => ({ ...n, emailDigest }))
-                  }
-                />
-                <Switch
-                  id="n-week"
-                  label="Laporan mingguan operasional"
-                  checked={notif.weeklyReport}
-                  onChange={(weeklyReport) =>
-                    setNotif((n) => ({ ...n, weeklyReport }))
-                  }
-                />
                 <Switch
                   id="n-overdue"
                   label="Piutang / utang lewat jatuh tempo"
@@ -1647,33 +1509,11 @@ export function SettingsPage() {
                   onChange={(stockLow) => setNotif((n) => ({ ...n, stockLow }))}
                 />
                 <Switch
-                  id="n-order"
-                  label="Order penjualan baru"
-                  checked={notif.newOrder}
-                  onChange={(newOrder) => setNotif((n) => ({ ...n, newOrder }))}
-                />
-                <Switch
-                  id="n-pay"
-                  label="Pembayaran diterima / dicatat"
-                  checked={notif.paymentReceived}
-                  onChange={(paymentReceived) =>
-                    setNotif((n) => ({ ...n, paymentReceived }))
-                  }
-                />
-                <Switch
                   id="n-weigh"
                   label="Konfirmasi berat gabah menunggu"
                   checked={notif.weighConfirm}
                   onChange={(weighConfirm) =>
                     setNotif((n) => ({ ...n, weighConfirm }))
-                  }
-                />
-                <Switch
-                  id="n-push"
-                  label="Notifikasi browser (butuh izin perangkat)"
-                  checked={notif.browserPush}
-                  onChange={(browserPush) =>
-                    setNotif((n) => ({ ...n, browserPush }))
                   }
                 />
               </SwitchBlock>
@@ -1686,8 +1526,8 @@ export function SettingsPage() {
                 title="Ubah kata sandi"
                 description={
                   isSupabaseConfigured()
-                    ? 'Mengubah kata sandi akun Supabase Auth Anda.'
-                    : 'Perlu koneksi Supabase. Mode lokal tidak mendukung ganti kata sandi.'
+                    ? 'Mengubah kata sandi akun Anda.'
+                    : 'Mode lokal tidak mendukung ganti kata sandi.'
                 }
                 footer={
                   <div className="flex justify-end">

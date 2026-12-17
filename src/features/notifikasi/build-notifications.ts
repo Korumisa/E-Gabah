@@ -1,10 +1,11 @@
+import { readAppSettings } from '@/features/settings/app-settings'
 import type { AuditLog } from '@/features/audit/audit-data'
 import type { PayableRow, ReceivableRow } from '@/features/keuangan/keuangan-data'
 import type { Purchase } from '@/features/pembelian/pembelian-data'
 import type { PayrollRun } from '@/features/payroll/payroll-data'
 import type { ProductionBatch } from '@/features/produksi/produksi-data'
 import type { StockRow } from '@/features/persediaan/persediaan-data'
-import { isLowStock } from '@/features/persediaan/persediaan-data'
+import { formatQty, isLowStock } from '@/features/persediaan/persediaan-data'
 
 export type AppNotification = {
   id: string
@@ -27,41 +28,39 @@ type Input = {
 
 export function buildNotifications(input: Input): AppNotification[] {
   const items: AppNotification[] = []
+  const { notif, stock } = readAppSettings()
 
-  for (const s of input.stocks) {
+  for (const s of notif.stockLow && stock.lowStockAlert ? input.stocks : []) {
     if (!isLowStock(s)) continue
     const id = `stock-${s.sku}-${s.location}`
     items.push({
       id,
       title: `Stok rendah: ${s.name}`,
-      meta: `${s.location} · ${s.qty} ${s.unit} (min ${s.minQty})`,
+      meta: `${s.location} · ${formatQty(s.qty, s.unit)} (min ${formatQty(s.minQty, s.unit)})`,
       href: '/app/persediaan',
       unread: !input.dismissed.has(id),
     })
   }
 
-  for (const p of input.payables) {
-    if (p.status !== 'overdue' && !(p.agingDays > 0 && p.paid < p.amount)) continue
-    if (p.paid >= p.amount) continue
-    if (p.agingDays <= 0 && p.status !== 'overdue') continue
+  for (const p of notif.overdueAlert ? input.payables : []) {
+    if (p.status !== 'overdue') continue
     const id = `ap-${p.id}`
     items.push({
       id,
-      title: `Utang jatuh tempo: ${p.supplier}`,
-      meta: `${p.invoice} · umur ${p.agingDays} hari`,
+      title: `Utang terlambat: ${p.supplier}`,
+      meta: `${p.invoice} · lewat ${p.agingDays} hari`,
       href: '/app/keuangan/utang',
       unread: !input.dismissed.has(id),
     })
   }
 
-  for (const r of input.receivables) {
-    if (r.paid >= r.amount) continue
-    if (r.agingDays <= 0 && r.status !== 'overdue') continue
+  for (const r of notif.overdueAlert ? input.receivables : []) {
+    if (r.status !== 'overdue') continue
     const id = `ar-${r.id}`
     items.push({
       id,
-      title: `Piutang jatuh tempo: ${r.customer}`,
-      meta: `${r.invoice} · umur ${r.agingDays} hari`,
+      title: `Piutang terlambat: ${r.customer}`,
+      meta: `${r.invoice} · lewat ${r.agingDays} hari`,
       href: '/app/keuangan/piutang',
       unread: !input.dismissed.has(id),
     })
@@ -102,7 +101,7 @@ export function buildNotifications(input: Input): AppNotification[] {
       })
       continue
     }
-    if (p.stage !== 'ditimbang') continue
+    if (p.stage !== 'ditimbang' || !notif.weighConfirm) continue
     const id = `wb-${p.id}`
     items.push({
       id,

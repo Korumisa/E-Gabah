@@ -1,3 +1,4 @@
+import { isReceiptRequired } from '@/features/settings/app-settings'
 import { useEffect, useMemo, useState } from 'react'
 import { FinanceFilterBar } from '@/components/keuangan/FinanceFilterBar'
 import { FinanceModal } from '@/components/keuangan/FinanceModal'
@@ -99,7 +100,7 @@ function buildStats(rows: Row[]): MetricCardData[] {
     {
       label: 'Terlambat',
       value: String(overdue.length),
-      delta: overdue.length > 0 ? `+${overdue.length}` : 'Kosong',
+      delta: overdue.length > 0 ? 'Perlu ditagih' : 'Tidak ada',
       positive: overdue.length === 0,
     },
     {
@@ -218,12 +219,13 @@ export function TagihanView({ orders, selectedId, onSelect, onPay }: TagihanView
     const value = parseNumber(amount)
     if (value <= 0) return setError('Isi jumlah pembayaran')
     if (value > s.outstanding) return setError(`Maksimal ${formatRupiah(s.outstanding)}`)
-    if (!receipt) return setReceiptError('Lampirkan bukti pembayaran (foto/galeri)')
+    if (!receipt && isReceiptRequired('pay'))
+      return setReceiptError('Lampirkan bukti pembayaran (foto/galeri)')
     const result = onPay(payTarget.id, {
       amount: value,
       method,
       date,
-      receiptName: receipt.name,
+      receiptName: receipt?.name,
     })
     if (!result.ok) {
       setToast(result.error)
@@ -233,7 +235,7 @@ export function TagihanView({ orders, selectedId, onSelect, onPay }: TagihanView
     setReceipt(null)
     setDetail(null)
     onSelect(payTarget.id)
-    const base = `Pembayaran ${formatRupiah(value)} dicatat · bukti ${receipt.name}`
+    const base = `Pembayaran ${formatRupiah(value)} dicatat${receipt ? ` · bukti ${receipt.name}` : ''}`
     setToast(
       result.journalError
         ? `${base} · jurnal gagal: ${result.journalError}`
@@ -357,7 +359,7 @@ export function TagihanView({ orders, selectedId, onSelect, onPay }: TagihanView
               onSort={handleSort}
               align="right"
             />
-            <FinanceTh align="center" className="w-28">
+            <FinanceTh className="w-28">
               Aksi
             </FinanceTh>
           </FinanceThead>
@@ -372,7 +374,7 @@ export function TagihanView({ orders, selectedId, onSelect, onPay }: TagihanView
                   </FinanceTd>
                   <FinanceTd mono className="font-medium">
                     {o.id}
-                    <span className="mt-0.5 block font-sans text-[11px] font-normal text-muted">
+                    <span className="mt-0.5 block font-sans text-[12px] font-normal text-muted">
                       {formatQty(o.qty, o.unit)}
                     </span>
                   </FinanceTd>
@@ -380,7 +382,7 @@ export function TagihanView({ orders, selectedId, onSelect, onPay }: TagihanView
                     {getCustomer(o.customerId)?.name}
                   </FinanceTd>
                   <FinanceTd mono muted>
-                    {o.dueDate ? formatDate(o.dueDate) : ','}
+                    {o.dueDate ? formatDate(o.dueDate) : '—'}
                   </FinanceTd>
                   <FinanceTd>
                     {s.payment ? (
@@ -401,10 +403,10 @@ export function TagihanView({ orders, selectedId, onSelect, onPay }: TagihanView
                       s.payment === 'terlambat' ? 'text-red-700' : '',
                     ].join(' ')}
                   >
-                    {s.outstanding === 0 ? ',' : formatRupiah(s.outstanding)}
+                    {s.outstanding === 0 ? '—' : formatRupiah(s.outstanding)}
                   </FinanceTd>
-                  <FinanceTd align="center">
-                    <div className="inline-flex items-center justify-center gap-0.5">
+                  <FinanceTd>
+                    <div className="-ml-2 flex items-center gap-1 whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => {
@@ -421,7 +423,7 @@ export function TagihanView({ orders, selectedId, onSelect, onPay }: TagihanView
                         <button
                           type="button"
                           onClick={() => openPay(o)}
-                          className="rounded-xl px-3 py-1.5 text-[13px] font-medium text-brand-800 transition hover:bg-brand-50"
+                          className="rounded-lg border border-line px-2.5 py-1 text-[13px] font-medium text-brand-800 transition hover:border-brand-300 hover:bg-brand-50"
                         >
                           Bayar
                         </button>
@@ -515,7 +517,7 @@ export function TagihanView({ orders, selectedId, onSelect, onPay }: TagihanView
                   onClick={() =>
                     setAmount(String(summarize(payTarget, today).outstanding))
                   }
-                  className="rounded-lg bg-brand-50 px-2 py-1 text-[11px] font-semibold text-brand-800 hover:bg-brand-100"
+                  className="rounded-lg bg-brand-50 px-2 py-1 text-[12px] font-semibold text-brand-800 hover:bg-brand-100"
                 >
                   Lunasi
                 </button>
@@ -563,17 +565,17 @@ function printInvoice(o: SaleOrder, today: string) {
         label: 'Sisa piutang',
         value: s.outstanding === 0 ? 'Lunas' : formatRupiah(s.outstanding),
       },
-      { label: 'Pelanggan', value: customer?.name ?? ',' },
+      { label: 'Pelanggan', value: customer?.name ?? '—' },
       { label: 'No. order', value: o.id },
       {
         label: 'Jatuh tempo',
-        value: o.dueDate ? formatDate(o.dueDate) : ',',
+        value: o.dueDate ? formatDate(o.dueDate) : '—',
       },
       { label: 'Total', value: formatRupiah(s.total) },
       { label: 'Terbayar', value: formatRupiah(s.paid) },
       s.payment
         ? { label: 'Status', value: PAYMENT_STATUS_LABEL[s.payment] }
-        : { label: 'Status', value: ',' },
+        : { label: 'Status', value: '—' },
     ],
     { subtitle: customer?.name, module: 'Penjualan · Tagihan' },
   )
@@ -602,10 +604,10 @@ function InvoiceDetailDrawer({
       open
       onClose={onClose}
       title={o.id}
-      subtitle={`${customer?.name ?? ','} · jatuh tempo ${
+      subtitle={`${customer?.name ?? '—'} · jatuh tempo ${
         o.dueDate
           ? formatDate(o.dueDate, { day: 'numeric', month: 'long', year: 'numeric' })
-          : ','
+          : '—'
       }`}
       badge={
         s.payment ? (
@@ -661,7 +663,7 @@ function InvoiceDetailDrawer({
                     month: 'long',
                     year: 'numeric',
                   })
-                : ',',
+                : '—',
             ],
             o.delivery?.settlement
               ? [
@@ -698,7 +700,7 @@ function InvoiceDetailDrawer({
                   <p className="num text-[13px] font-semibold text-ink">
                     {formatRupiah(pay.amount)}
                   </p>
-                  <p className="num text-[11px] text-muted">{formatDate(pay.date)}</p>
+                  <p className="num text-[12px] text-muted">{formatDate(pay.date)}</p>
                 </div>
                 <p className="mt-1 text-[12px] text-muted">
                   {PAYMENT_METHOD_LABEL[pay.method]}

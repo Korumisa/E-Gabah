@@ -1,3 +1,5 @@
+import { isOverdue } from '@/lib/display-date'
+import { formatNumber } from '@/lib/format-number'
 import type { PpnRate, PriceMode, TaxSnapshotFields } from '@/features/keuangan/tax-data'
 import {
   lookupCustomer,
@@ -125,15 +127,11 @@ export type SaleTaxChoice = {
   priceMode: PriceMode
 }
 
-/** Tax settings first, then app finance.ppnRate, then 11% exclusive. */
+/** Tarif dari Pengaturan › Keuangan, cara hitung dari pengaturan pajak. */
 export function resolveSaleTaxDefaults(settings: {
-  defaultRate?: number
   defaultPriceMode?: string
 }): SaleTaxChoice {
-  const stored = settings.defaultRate
-  const appRate = readAppSettings().finance.ppnRate
-  const raw = stored === 0 || stored === 11 ? stored : appRate
-  const ppnRate: PpnRate = raw === 0 ? 0 : 11
+  const ppnRate: PpnRate = readAppSettings().finance.ppnRate === 0 ? 0 : 11
   const priceMode: PriceMode =
     settings.defaultPriceMode === 'inclusive' ? 'inclusive' : 'exclusive'
   return { ppnRate, priceMode }
@@ -232,9 +230,8 @@ export function summarize(order: SaleOrder, today = todayIso()): OrderSummary {
   const outstanding = Math.max(0, total - paid)
   let payment: PaymentStatus
   if (outstanding <= 0) payment = 'lunas'
-  else if (paid > 0) payment = 'sebagian'
-  else if (order.dueDate && order.dueDate < today) payment = 'terlambat'
-  else payment = 'belum'
+  else if (isOverdue(order.dueDate, today)) payment = 'terlambat'
+  else payment = paid > 0 ? 'sebagian' : 'belum'
   return { total, paid, outstanding, payment }
 }
 
@@ -434,24 +431,14 @@ export const INITIAL_ORDERS: SaleOrder[] = SEED.map((s) => {
   }
 })
 
-const numberFmt = new Intl.NumberFormat('id-ID')
-
-export function formatNumber(value: number): string {
-  return numberFmt.format(value)
-}
+export {
+  formatNumber,
+  formatRupiah,
+  formatRupiahShort,
+} from '@/lib/format-number'
 
 export function formatQty(value: number, unit: string): string {
-  return `${numberFmt.format(value)} ${unit}`
-}
-
-export function formatRupiah(value: number): string {
-  return `Rp ${numberFmt.format(Math.round(value))}`
-}
-
-export function formatRupiahShort(value: number): string {
-  if (value >= 1_000_000_000) return `Rp ${(value / 1_000_000_000).toFixed(1).replace('.', ',')} M`
-  if (value >= 1_000_000) return `Rp ${(value / 1_000_000).toFixed(1).replace('.', ',')} jt`
-  return formatRupiah(value)
+  return `${formatNumber(value)} ${unit}`
 }
 
 export {

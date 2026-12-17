@@ -43,6 +43,7 @@ import {
 import { useAbsensiStore } from '@/features/absensi/absensi-store'
 import { useAuth } from '@/features/auth/AuthContext'
 import { usePageSize } from '@/features/settings/usePageSize'
+import { formatDisplayDate } from '@/lib/display-date'
 
 function canAudit(role: string | undefined): boolean {
   return role === 'admin' || role === 'hr'
@@ -173,7 +174,7 @@ export function AbsensiRekapPage() {
         >
           <AbsensiGeoMap
             title="Peta tim"
-            subtitle={`Titik masuk/keluar tanggal ${date}`}
+            subtitle={`Titik masuk/keluar tanggal ${formatDisplayDate(date)}`}
             pins={dayPins}
             emptyHint="Belum ada lokasi pada tanggal ini."
             className="h-full"
@@ -184,7 +185,7 @@ export function AbsensiRekapPage() {
       <AbsensiMonthChart records={recent} days={30} />
 
       <PageSection
-        title={`Detail ${date}`}
+        title={`Detail ${formatDisplayDate(date)}`}
         subtitle="Admin & HR · lokasi hanya untuk audit kehadiran"
       >
         <FinanceFilterBar

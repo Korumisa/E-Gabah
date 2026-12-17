@@ -336,7 +336,7 @@ export function AbsensiCutiPage() {
                     </FinanceTd>
                     <FinanceTd className="font-medium">
                       {LEAVE_TYPE_LABEL[row.leaveType]}
-                      <span className="mt-0.5 block font-sans text-[11px] font-normal text-muted">
+                      <span className="mt-0.5 block font-sans text-[12px] font-normal text-muted">
                         {row.reason}
                       </span>
                     </FinanceTd>

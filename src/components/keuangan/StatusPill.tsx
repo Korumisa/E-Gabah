@@ -18,7 +18,7 @@ export function StatusPill({
   return (
     <span
       className={[
-        'inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap',
+        'inline-flex rounded-full px-2.5 py-0.5 text-[12px] font-medium whitespace-nowrap',
         TONE_CLASS[tone],
       ].join(' ')}
     >

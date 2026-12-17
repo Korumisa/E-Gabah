@@ -274,7 +274,7 @@ export function PenggunaPage() {
         { label: 'Jabatan', value: row.title },
         { label: 'Departemen', value: row.department },
         { label: 'Cabang', value: row.branch },
-        { label: 'Telepon', value: row.phone || ',' },
+        { label: 'Telepon', value: row.phone || '—' },
         { label: 'Status', value: row.active ? 'Aktif' : 'Nonaktif' },
       ],
       { subtitle: 'Kartu pengguna', module: 'Master Data · Pengguna' },
@@ -416,7 +416,7 @@ export function PenggunaPage() {
                   <FinanceTd>
                     <div className="min-w-0">
                       <p className="truncate font-medium text-ink">{row.name}</p>
-                      <p className="truncate text-[11px] text-muted">
+                      <p className="truncate text-[12px] text-muted">
                         {row.department}
                       </p>
                     </div>
@@ -428,7 +428,7 @@ export function PenggunaPage() {
                     <StatusPill label={ROLE_LABELS[row.role]} tone="neutral" />
                   </FinanceTd>
                   <FinanceTd>{row.branch}</FinanceTd>
-                  <FinanceTd mono>{row.phone || ','}</FinanceTd>
+                  <FinanceTd mono>{row.phone || '—'}</FinanceTd>
                   <FinanceTd>
                     <StatusPill
                       label={row.active ? 'Aktif' : 'Nonaktif'}
@@ -534,7 +534,7 @@ export function PenggunaPage() {
                 ['Jabatan', detail.title],
                 ['Departemen', detail.department],
                 ['Cabang', detail.branch],
-                ['Telepon', detail.phone || ','],
+                ['Telepon', detail.phone || '—'],
               ]}
             />
           </DrawerSection>
@@ -622,7 +622,7 @@ export function PenggunaPage() {
                 onChange={(title) => patchForm('title', title)}
               />
               {formErrors.title ? (
-                <p className="text-[11px] text-red-700">{formErrors.title}</p>
+                <p className="text-[12px] text-red-700">{formErrors.title}</p>
               ) : null}
             </div>
             <div className="space-y-1">
@@ -634,7 +634,7 @@ export function PenggunaPage() {
                 onChange={(department) => patchForm('department', department)}
               />
               {formErrors.department ? (
-                <p className="text-[11px] text-red-700">
+                <p className="text-[12px] text-red-700">
                   {formErrors.department}
                 </p>
               ) : null}
@@ -648,7 +648,7 @@ export function PenggunaPage() {
                 onChange={(branch) => patchForm('branch', branch)}
               />
               {formErrors.branch ? (
-                <p className="text-[11px] text-red-700">{formErrors.branch}</p>
+                <p className="text-[12px] text-red-700">{formErrors.branch}</p>
               ) : null}
             </div>
             <p className="sm:col-span-2 text-[12px] text-muted">

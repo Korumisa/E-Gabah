@@ -1,3 +1,4 @@
+import { formatPeriod, formatDisplayDate } from '@/lib/display-date'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { FinanceFilterBar } from '@/components/keuangan/FinanceFilterBar'
@@ -101,7 +102,7 @@ export function HrQueueTable({
         kind: 'payroll',
         kindLabel: 'Gaji',
         title: r.id,
-        detail: `Periode ${r.period} · ${formatIdr(runTotal(r))}`,
+        detail: `Periode ${formatPeriod(r.period)} · ${formatIdr(runTotal(r))}`,
         when: r.createdAt,
         statusLabel: PAYROLL_STATUS_LABEL[r.status],
         tone: 'warn',
@@ -116,7 +117,7 @@ export function HrQueueTable({
         kind: 'late',
         kindLabel: 'Kehadiran',
         title: r.userName,
-        detail: `Terlambat · ${r.date}`,
+        detail: `Terlambat · ${formatDisplayDate(r.date)}`,
         when: r.checkIn ?? r.date,
         statusLabel: ATTENDANCE_STATUS_LABEL[r.status],
         tone: 'muted',

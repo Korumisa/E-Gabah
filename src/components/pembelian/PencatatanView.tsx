@@ -367,7 +367,7 @@ export function PencatatanView({
               sort={sort}
               onSort={handleSort}
             />
-            <FinanceTh align="center" className="w-28">
+            <FinanceTh className="w-28">
               Aksi
             </FinanceTh>
           </FinanceThead>
@@ -399,13 +399,13 @@ export function PencatatanView({
                     </FinanceTd>
                     <FinanceTd mono className="font-medium">
                       {p.id}
-                      <span className="mt-0.5 block font-sans text-[11px] font-normal text-muted">
+                      <span className="mt-0.5 block font-sans text-[12px] font-normal text-muted">
                         {p.sacks} karung · ±{formatKg(p.estimatedKg)}
                       </span>
                     </FinanceTd>
                     <FinanceTd className="font-medium">
                       {supplier?.name}
-                      <span className="mt-0.5 block text-[11px] font-normal text-muted">
+                      <span className="mt-0.5 block text-[12px] font-normal text-muted">
                         {supplier?.village}
                       </span>
                     </FinanceTd>
@@ -421,8 +421,8 @@ export function PencatatanView({
                     <FinanceTd>
                       <StatusPill label={STAGE_LABEL[p.stage]} tone={STAGE_TONE[p.stage]} />
                     </FinanceTd>
-                    <FinanceTd align="center">
-                      <div className="inline-flex items-center justify-center gap-0.5">
+                    <FinanceTd>
+                      <div className="-ml-2 flex items-center gap-1 whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => openDetail(p)}
@@ -436,7 +436,7 @@ export function PencatatanView({
                           <button
                             type="button"
                             onClick={() => onGoTo('pembayaran', p.id)}
-                            className="rounded-xl px-3 py-1.5 text-[13px] font-medium text-brand-800 transition hover:bg-brand-50"
+                            className="rounded-lg border border-line px-2.5 py-1 text-[13px] font-medium text-brand-800 transition hover:border-brand-300 hover:bg-brand-50"
                           >
                             Bayar
                           </button>
@@ -444,7 +444,7 @@ export function PencatatanView({
                           <button
                             type="button"
                             onClick={() => onGoTo('penerimaan', p.id)}
-                            className="rounded-xl px-3 py-1.5 text-[13px] font-medium text-brand-800 transition hover:bg-brand-50"
+                            className="rounded-lg border border-line px-2.5 py-1 text-[13px] font-medium text-brand-800 transition hover:border-brand-300 hover:bg-brand-50"
                           >
                             {p.stage === 'ditimbang' ? 'Konfirmasi' : 'Timbang'}
                           </button>
@@ -513,7 +513,7 @@ export function PencatatanView({
               setToast(err)
               return
             }
-            setToast(`${detail.id} kembali ke draft — perbarui invoice lalu ajukan`)
+            setToast(`${detail.id} kembali ke draf — perbarui invoice lalu ajukan`)
           }}
           onUpdateInvoiceProof={(proof) =>
             onUpdateInvoiceProof(detail.id, proof)
@@ -533,7 +533,7 @@ function printPurchase(p: Purchase) {
     `Bukti pembelian ${p.id}`,
     [
       { label: 'Nilai', value: formatRupiah(value) },
-      { label: 'Pemasok', value: supplier?.name ?? ',' },
+      { label: 'Pemasok', value: supplier?.name ?? '—' },
       { label: 'No. dokumen', value: p.id },
       { label: 'Tanggal', value: formatDate(p.date) },
       { label: 'Status', value: STAGE_LABEL[p.stage] },
@@ -552,7 +552,7 @@ function StoredProofPreview({
 }: {
   proof: NonNullable<Purchase['invoiceProof']>
 }) {
-  const name = proofLabel(proof) ?? ','
+  const name = proofLabel(proof) ?? '—'
   if (typeof proof !== 'string' && proof.previewUrl) {
     const isImage = proof.mime?.startsWith('image/')
     return (
@@ -672,7 +672,7 @@ function PurchaseDetailDrawer({
       open
       onClose={onClose}
       title={p.id}
-      subtitle={`${supplier?.name ?? ','} · ${formatDate(p.date, {
+      subtitle={`${supplier?.name ?? '—'} · ${formatDate(p.date, {
         weekday: 'long',
         day: 'numeric',
         month: 'long',
@@ -829,12 +829,12 @@ function PurchaseDetailDrawer({
                 ) : null}
                 <span
                   className={[
-                    'relative flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold',
+                    'relative flex size-6 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold',
                     step.done
                       ? 'bg-brand-700 text-white'
                       : isCurrent
-                        ? 'border-2 border-brand-600 bg-white text-brand-800'
-                        : 'border border-line bg-white text-muted',
+                        ? 'border-2 border-brand-600 bg-panel text-brand-800'
+                        : 'border border-line bg-panel text-muted',
                   ].join(' ')}
                 >
                   {step.done ? '✓' : i + 1}
@@ -848,7 +848,7 @@ function PurchaseDetailDrawer({
                   >
                     {step.label}
                   </p>
-                  <p className="num mt-0.5 text-[11px] text-muted">{step.meta}</p>
+                  <p className="num mt-0.5 text-[12px] text-muted">{step.meta}</p>
                 </div>
               </li>
             )

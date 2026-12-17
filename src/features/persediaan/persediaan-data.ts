@@ -1,3 +1,5 @@
+import { readAppSettings } from '@/features/settings/app-settings'
+import { formatNumber } from '@/lib/format-number'
 import type { MetricCardData } from '@/features/dashboard/dashboard-data'
 
 export type StockCategory = 'gabah' | 'beras' | 'sampingan'
@@ -70,9 +72,7 @@ export const MOVEMENT_LABEL: Record<MovementType, string> = {
 }
 
 export function formatQty(value: number, unit = 'kg'): string {
-  return `${new Intl.NumberFormat('id-ID', {
-    maximumFractionDigits: 0,
-  }).format(value)} ${unit}`
+  return `${formatNumber(value, 0)} ${unit}`
 }
 
 export function formatDateId(date = new Date()): string {
@@ -83,8 +83,12 @@ export function formatDateId(date = new Date()): string {
   }).format(date)
 }
 
-export function isLowStock(row: StockRow): boolean {
-  return row.qty <= row.minQty
+/** Rendah bila di bawah minimum + ambang dari Pengaturan › Persediaan. */
+export function isLowStock(
+  row: StockRow,
+  marginPct = readAppSettings().stock.lowStockPct,
+): boolean {
+  return row.qty <= row.minQty * (1 + marginPct / 100)
 }
 
 export const STOCK_ROWS: StockRow[] = [
@@ -298,7 +302,7 @@ export const CORRECTIONS: CorrectionRow[] = [
 
 export function buildSaldoStats(rows: StockRow[]): MetricCardData[] {
   const totalSku = new Set(rows.map((r) => r.sku)).size
-  const low = rows.filter(isLowStock)
+  const low = rows.filter((r) => isLowStock(r))
   const locations = new Set(rows.map((r) => r.location)).size
   const totalKg = rows
     .filter((r) => r.unit === 'kg')
@@ -353,7 +357,7 @@ export function buildMutasiStats(rows: MovementRow[]): MetricCardData[] {
       label: 'Keluar',
       value: String(keluar.length),
       delta: 'dokumen',
-      positive: keluar.length === 0,
+      positive: true,
     },
     {
       label: 'Pindah',

@@ -247,7 +247,7 @@ export function PayrollProvider({ children }: { children: ReactNode }) {
       }
       const current = runs.find((r) => r.id === id)
       if (!current || current.status !== 'draft') {
-        return 'Hanya draft yang bisa diajukan'
+        return 'Hanya draf yang bisa diajukan'
       }
       setRuns((list) =>
         list.map((r) =>

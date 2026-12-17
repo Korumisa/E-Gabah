@@ -1,3 +1,7 @@
+import type { UserRole } from '@/types/auth'
+import { SETTINGS_EVENT } from '@/features/settings/app-settings'
+import { canAccessPath } from '@/features/nav/nav-config'
+import { useAuth } from '@/features/auth/AuthContext'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuditStore } from '@/features/audit/audit-store'
@@ -21,6 +25,14 @@ function loadDismissed(): Set<string> {
   }
 }
 
+/** Jangan tampilkan notifikasi yang halamannya tidak bisa dibuka peran ini. */
+function canOpen(role: UserRole | undefined, href: string): boolean {
+  if (!role) return false
+  const path = href.split('?')[0]
+  if (path.startsWith('/hr')) return role === 'admin' || role === 'hr'
+  return canAccessPath(role, path)
+}
+
 function saveDismissed(ids: Set<string>) {
   localStorage.setItem(DISMISS_KEY, JSON.stringify([...ids].slice(-200)))
 }
@@ -36,6 +48,14 @@ export function NotificationBell() {
   const { batches } = useProduksi()
   const { runs: payrollRuns } = usePayrollStore()
   const { logs } = useAuditStore()
+  const { user } = useAuth()
+  const [settingsTick, setSettingsTick] = useState(0)
+
+  useEffect(() => {
+    const bump = () => setSettingsTick((n) => n + 1)
+    window.addEventListener(SETTINGS_EVENT, bump)
+    return () => window.removeEventListener(SETTINGS_EVENT, bump)
+  }, [])
 
   const items = useMemo(
     () =>
@@ -48,7 +68,7 @@ export function NotificationBell() {
         payrollRuns,
         audit: logs,
         dismissed,
-      }),
+      }).filter((n) => !n.href || canOpen(user?.role, n.href)),
     [
       stocks,
       payables,
@@ -58,6 +78,8 @@ export function NotificationBell() {
       payrollRuns,
       logs,
       dismissed,
+      user?.role,
+      settingsTick,
     ],
   )
   const unread = items.filter((n) => n.unread).length
@@ -111,7 +133,7 @@ export function NotificationBell() {
           <path d="M10 19a2 2 0 0 0 4 0" />
         </svg>
         {unread > 0 ? (
-          <span className="absolute top-1.5 right-1.5 flex size-4 items-center justify-center rounded-full bg-brand-700 font-mono text-[9px] font-semibold text-white">
+          <span className="absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand-800 px-1 text-[11px] leading-none font-semibold text-white ring-2 ring-panel">
             {unread > 9 ? '9+' : unread}
           </span>
         ) : null}
@@ -124,7 +146,7 @@ export function NotificationBell() {
         >
           <div className="flex items-center justify-between border-b border-line px-3.5 py-2.5">
             <p className="text-[13px] font-semibold text-ink">Notifikasi</p>
-            <span className="font-mono text-[11px] text-muted">{unread} baru</span>
+            <span className="font-mono text-[12px] text-muted">{unread} baru</span>
           </div>
           <ul className="max-h-72 overflow-y-auto py-1">
             {items.length === 0 ? (
@@ -157,7 +179,7 @@ export function NotificationBell() {
                       <span className="block text-[13px] leading-snug font-medium text-ink">
                         {item.title}
                       </span>
-                      <span className="mt-0.5 block font-mono text-[11px] text-muted">
+                      <span className="mt-0.5 block font-mono text-[12px] text-muted">
                         {item.meta}
                       </span>
                     </span>

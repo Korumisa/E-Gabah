@@ -182,7 +182,7 @@ export function LoginPage() {
               </>
             )}
 
-            <p className="mt-8 text-[11px] leading-relaxed text-muted/80">
+            <p className="mt-8 text-[12px] leading-relaxed text-muted/80">
               © {new Date().getFullYear()} E-Gabah · Penggilingan padi
             </p>
           </section>

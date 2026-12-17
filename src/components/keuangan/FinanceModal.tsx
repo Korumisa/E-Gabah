@@ -51,7 +51,7 @@ export function FinanceModal({
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-line px-4 py-3.5 sm:px-5">
           <div className="min-w-0">
             {subtitle ? (
-              <p className="text-[11px] font-medium tracking-wide text-muted uppercase">
+              <p className="text-[12px] font-medium text-muted">
                 {subtitle}
               </p>
             ) : null}
@@ -180,7 +180,7 @@ export function TextAreaField({
     <div>
       <label htmlFor={id} className="mb-1.5 block text-[13px] font-medium text-ink">
         {label}
-        {requiredMark ? <span className="ml-0.5 text-brand-600">*</span> : null}
+        {requiredMark ? <span className="ml-0.5 text-brand-800">*</span> : null}
       </label>
       <textarea
         id={id}

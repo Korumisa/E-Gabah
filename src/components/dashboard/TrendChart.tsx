@@ -121,14 +121,14 @@ export function TrendChart({ labels, series }: TrendChartProps) {
                   x2={width - pad.right}
                   y1={y}
                   y2={y}
-                  stroke="#d5e0d9"
+                  stroke="var(--color-line)"
                   strokeWidth="1"
                 />
                 <text
                   x={pad.left - 8}
                   y={y + 3}
                   textAnchor="end"
-                  fill="#5f6d65"
+                  fill="var(--color-muted)"
                   style={{ fontSize: 10, fontFamily: 'IBM Plex Mono, monospace' }}
                 >
                   {value}
@@ -147,7 +147,7 @@ export function TrendChart({ labels, series }: TrendChartProps) {
                 x={x}
                 y={height - 10}
                 textAnchor="middle"
-                fill={active ? '#216348' : '#5f6d65'}
+                fill={active ? 'var(--color-brand-700)' : 'var(--color-muted)'}
                 style={{
                   fontSize: dense ? 9 : 11,
                   fontFamily: 'IBM Plex Mono, monospace',
@@ -194,14 +194,14 @@ export function TrendChart({ labels, series }: TrendChartProps) {
               top: `${Math.max(10, hover.y)}%`,
             }}
           >
-            <p className="font-mono text-[10px] text-muted">
+            <p className="font-mono text-[12px] text-muted">
               {labels[tipDay]}
             </p>
             <div className="mt-1 space-y-0.5">
               {series.map((s, i) => (
                 <p
                   key={s.name}
-                  className="flex items-center gap-1.5 text-[11px] text-ink"
+                  className="flex items-center gap-1.5 text-[12px] text-ink"
                 >
                   <span
                     className="size-2 rounded-sm"
@@ -212,7 +212,7 @@ export function TrendChart({ labels, series }: TrendChartProps) {
                     {(s.values[tipDay] ?? 0).toLocaleString('id-ID')}
                   </span>
                   {i === hover.seriesIndex ? (
-                    <span className="text-[10px] text-brand-700">●</span>
+                    <span className="text-[12px] text-brand-700">●</span>
                   ) : null}
                 </p>
               ))}
@@ -232,7 +232,7 @@ export function TrendChart({ labels, series }: TrendChartProps) {
                 setActiveSeries((cur) => (cur === s.name ? null : s.name))
               }
               className={[
-                'inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] transition',
+                'inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12px] transition',
                 active
                   ? 'bg-brand-100 font-semibold text-brand-900'
                   : 'text-muted hover:bg-brand-50 hover:text-ink',

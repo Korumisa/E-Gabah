@@ -1,3 +1,5 @@
+import { isReceiptRequired } from '@/features/settings/app-settings'
+import { formatDisplayDate } from '@/lib/display-date'
 import { useEffect, useMemo, useState } from 'react'
 import { FinanceFilterBar } from '@/components/keuangan/FinanceFilterBar'
 import {
@@ -147,6 +149,8 @@ export function PiutangPage() {
     setRecvError(null)
   }
 
+  const [receiptError, setReceiptError] = useState<string>()
+
   function submitRecv() {
     if (!recvTarget) return
     const sisa = recvTarget.amount - recvTarget.paid
@@ -157,6 +161,10 @@ export function PiutangPage() {
     }
     if (amount > sisa) {
       setRecvError(`Maksimal ${formatIdr(sisa)}`)
+      return
+    }
+    if (!recvReceipt && isReceiptRequired('pay')) {
+      setReceiptError('Lampirkan nota / bukti penerimaan')
       return
     }
 
@@ -189,11 +197,11 @@ export function PiutangPage() {
         { label: 'Sisa piutang', value: formatIdr(row.amount - row.paid) },
         { label: 'Pelanggan', value: row.customer },
         { label: 'Invoice', value: row.invoice },
-        { label: 'Jatuh tempo', value: row.dueDate },
+        { label: 'Jatuh tempo', value: formatDisplayDate(row.dueDate) },
         { label: 'Nilai tagihan', value: formatIdr(row.amount) },
         { label: 'Sudah diterima', value: formatIdr(row.paid) },
         { label: 'Status', value: RECEIVABLE_STATUS_LABEL[row.status] },
-        { label: 'Struk', value: row.receiptName ?? ',' },
+        { label: 'Struk', value: row.receiptName ?? '—' },
       ],
       { subtitle: row.customer, module: 'Keuangan · Piutang' },
     )
@@ -278,8 +286,8 @@ export function PiutangPage() {
                         label: 'Jatuh tempo',
                         value:
                           row.agingDays > 0
-                            ? `${row.dueDate} (+${row.agingDays} hari)`
-                            : row.dueDate,
+                            ? `${formatDisplayDate(row.dueDate)} (lewat ${row.agingDays} hari)`
+                            : formatDisplayDate(row.dueDate),
                       },
                       { label: 'Nilai', value: formatIdr(row.amount) },
                       { label: 'Sisa', value: formatIdr(sisa) },
@@ -319,17 +327,19 @@ export function PiutangPage() {
             />
             <FinanceSortTh
               label="Nilai"
+              align="right"
               sortKey="amount"
               sort={sort}
               onSort={handleSort}
             />
             <FinanceSortTh
               label="Sisa"
+              align="right"
               sortKey="sisa"
               sort={sort}
               onSort={handleSort}
             />
-            <FinanceTh align="center" className="w-28">
+            <FinanceTh className="w-28">
               Aksi
             </FinanceTh>
           </FinanceThead>
@@ -356,10 +366,10 @@ export function PiutangPage() {
                     </FinanceTd>
                     <FinanceTd className="font-medium">{row.customer}</FinanceTd>
                     <FinanceTd mono muted>
-                      {row.dueDate}
+                      {formatDisplayDate(row.dueDate)}
                       {row.agingDays > 0 ? (
-                        <span className="mt-0.5 block font-sans text-[11px] text-red-700">
-                          +{row.agingDays} hari
+                        <span className="mt-0.5 block font-sans text-[12px] text-red-700">
+                          Lewat {row.agingDays} hari
                         </span>
                       ) : null}
                     </FinanceTd>
@@ -369,14 +379,14 @@ export function PiutangPage() {
                         tone={STATUS_TONE[row.status]}
                       />
                     </FinanceTd>
-                    <FinanceTd mono className="font-medium whitespace-nowrap">
+                    <FinanceTd mono align="right" className="font-medium whitespace-nowrap">
                       {formatIdr(row.amount)}
                     </FinanceTd>
-                    <FinanceTd mono className="font-medium whitespace-nowrap">
+                    <FinanceTd mono align="right" className="font-medium whitespace-nowrap">
                       {formatIdr(sisa)}
                     </FinanceTd>
-                    <FinanceTd align="center">
-                      <div className="inline-flex items-center justify-center gap-0.5">
+                    <FinanceTd>
+                      <div className="-ml-2 flex items-center gap-1 whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => setDetail(row)}
@@ -390,7 +400,7 @@ export function PiutangPage() {
                           <button
                             type="button"
                             onClick={() => openRecv(row)}
-                            className="rounded-xl px-3 py-1.5 text-[13px] font-medium text-brand-800 transition hover:bg-brand-50"
+                            className="rounded-lg border border-line px-2.5 py-1 text-[13px] font-medium text-brand-800 transition hover:border-brand-300 hover:bg-brand-50"
                           >
                             Terima
                           </button>
@@ -467,7 +477,7 @@ export function PiutangPage() {
               }}
             />
             {parseIdrInput(recvAmount) > 0 ? (
-              <p className="font-mono text-[11px] text-muted">
+              <p className="font-mono text-[12px] text-muted">
                 = {formatIdr(parseIdrInput(recvAmount))}
               </p>
             ) : null}
@@ -481,7 +491,11 @@ export function PiutangPage() {
             />
             <ReceiptUpload
               value={recvReceipt}
-              onChange={setRecvReceipt}
+              onChange={(next) => {
+                setRecvReceipt(next)
+                setReceiptError(undefined)
+              }}
+              error={receiptError}
               label="Nota / bukti penerimaan"
               requiredMark
             />
@@ -520,7 +534,7 @@ function PiutangDetailDrawer({
       open
       onClose={onClose}
       title={row.invoice}
-      subtitle={`Jatuh tempo ${row.dueDate}`}
+      subtitle={`Jatuh tempo ${formatDisplayDate(row.dueDate)}`}
       badge={
         <StatusPill
           label={RECEIVABLE_STATUS_LABEL[row.status]}
@@ -586,7 +600,7 @@ function PiutangDetailDrawer({
               style={{ width: `${paidPct}%` }}
             />
           </div>
-          <div className="mt-2 flex justify-between gap-2 font-mono text-[11px] text-muted">
+          <div className="mt-2 flex justify-between gap-2 font-mono text-[12px] text-muted">
             <span>{formatIdr(row.paid)}</span>
             <span>{formatIdr(row.amount)}</span>
           </div>
@@ -597,7 +611,7 @@ function PiutangDetailDrawer({
         <DrawerFacts
           items={[
             ['Invoice', row.invoice],
-            ['Jatuh tempo', row.dueDate],
+            ['Jatuh tempo', formatDisplayDate(row.dueDate)],
             ['Nilai tagihan', formatIdr(row.amount)],
             ['Sudah diterima', formatIdr(row.paid)],
             ['Sisa', formatIdr(sisa)],
@@ -614,7 +628,7 @@ function PiutangDetailDrawer({
       <DrawerSection label="Bukti">
         {row.receiptName ? (
           <div className="rounded-xl border border-brand-200 bg-brand-50/70 px-3 py-2.5">
-            <p className="text-[11px] text-muted">Struk terakhir</p>
+            <p className="text-[12px] text-muted">Struk terakhir</p>
             <p className="num mt-1 truncate text-[13px] font-medium text-brand-900">
               {row.receiptName}
             </p>

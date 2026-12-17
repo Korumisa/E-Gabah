@@ -93,7 +93,7 @@ export function AbsensiMonthChart({
       subtitle={`${days} hari terakhir`}
       className={['flex h-full flex-col', className ?? ''].join(' ')}
       actions={
-        <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted sm:gap-3">
+        <div className="flex flex-wrap items-center gap-2 text-[12px] text-muted sm:gap-3">
           {showRangeFilter && onDaysChange ? (
             <div className="flex rounded-lg border border-line p-0.5">
               {ranges.map((n) => (
@@ -102,13 +102,13 @@ export function AbsensiMonthChart({
                   type="button"
                   onClick={() => onDaysChange(n)}
                   className={[
-                    'rounded-md px-2 py-1 text-[11px] font-medium transition',
+                    'rounded-md px-2 py-1 text-[12px] font-medium transition',
                     days === n
                       ? 'bg-brand-800 text-white'
                       : 'text-muted hover:text-ink',
                   ].join(' ')}
                 >
-                  {n}h
+                  {n} hari
                 </button>
               ))}
             </div>
@@ -149,7 +149,7 @@ export function AbsensiMonthChart({
                   x={pad.left - 6}
                   y={y + 3}
                   textAnchor="end"
-                  className="fill-muted text-[10px]"
+                  className="fill-muted text-[11px]"
                 >
                   {tick}
                 </text>
@@ -162,7 +162,7 @@ export function AbsensiMonthChart({
             const total = b.hadir + b.terlambat + b.izin
             let y = pad.top + innerH
             const segments = [
-              { v: b.hadir, color: '#216348' },
+              { v: b.hadir, color: 'var(--color-brand-700)' },
               { v: b.terlambat, color: '#f59e0b' },
               { v: b.izin, color: '#0ea5e9' },
             ]
@@ -195,7 +195,7 @@ export function AbsensiMonthChart({
                     y={pad.top + innerH - 2}
                     width={barW}
                     height={2}
-                    fill="#d5e0d9"
+                    fill="var(--color-line)"
                     rx={1}
                   />
                 ) : null}
@@ -207,7 +207,7 @@ export function AbsensiMonthChart({
                     x={x + barW / 2}
                     y={height - 8}
                     textAnchor="middle"
-                    className="fill-muted text-[9px]"
+                    className="fill-muted text-[11px]"
                   >
                     {i === 0 ||
                     buckets[i - 1]?.iso.slice(0, 7) !== b.iso.slice(0, 7)
@@ -221,7 +221,7 @@ export function AbsensiMonthChart({
         </svg>
 
         {tip ? (
-          <div className="pointer-events-none absolute top-2 right-3 rounded-lg border border-line bg-panel px-2.5 py-1.5 text-[11px] text-ink shadow-sm">
+          <div className="pointer-events-none absolute top-2 right-3 rounded-lg border border-line bg-panel px-2.5 py-1.5 text-[12px] text-ink shadow-sm">
             <p className="font-medium">{tip.iso}</p>
             <p className="text-muted">
               H {tip.hadir} · T {tip.terlambat} · I {tip.izin}

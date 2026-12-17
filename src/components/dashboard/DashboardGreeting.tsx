@@ -32,7 +32,7 @@ export function DashboardGreeting() {
   return (
     <section className="flex items-center gap-4 rounded-2xl border border-brand-200/80 bg-brand-800 px-4 py-4 text-white sm:gap-5 sm:px-5 sm:py-5">
       <div
-        className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-600 text-[17px] font-semibold ring-2 ring-white/20 sm:size-14 sm:text-[19px]"
+        className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white/15 text-[17px] font-semibold ring-2 ring-white/20 sm:size-14 sm:text-[19px]"
         aria-hidden
       >
         {initial}
@@ -42,7 +42,7 @@ export function DashboardGreeting() {
         <h2 className="truncate text-[18px] font-semibold tracking-tight sm:text-[20px]">
           {greetingByHour()}, {name}
         </h2>
-        <p className="mt-1 truncate text-[13px] leading-snug text-brand-100/90 sm:text-[14px]">
+        <p className="mt-1 text-[13px] leading-snug text-brand-100/90 sm:text-[14px]">
           {welcomeByHour()}
         </p>
       </div>

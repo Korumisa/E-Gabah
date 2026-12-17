@@ -159,13 +159,13 @@ export function ReturPage() {
     {
       label: 'Disetujui',
       value: String(counts.disetujui),
-      delta: counts.disetujui ? 'Siap posting' : ',',
+      delta: counts.disetujui ? 'Siap posting' : 'Kosong',
       positive: true,
     },
     {
       label: 'Dibukukan',
       value: String(counts.posted),
-      delta: counts.posted ? 'Stok & utang' : ',',
+      delta: counts.posted ? 'Stok & utang' : 'Kosong',
       positive: true,
     },
   ]
@@ -381,15 +381,15 @@ export function ReturPage() {
                     <FinanceTd mono className="font-medium">
                       {row.id}
                       {row.lotId ? (
-                        <span className="mt-0.5 block font-sans text-[11px] font-normal text-muted">
+                        <span className="mt-0.5 block font-sans text-[12px] font-normal text-muted">
                           {row.lotId}
                         </span>
                       ) : null}
                     </FinanceTd>
                     <FinanceTd>
                       <span className="font-medium">{row.purchaseId}</span>
-                      <span className="mt-0.5 block text-[11px] text-muted">
-                        {supplier?.name ?? ','}
+                      <span className="mt-0.5 block text-[12px] text-muted">
+                        {supplier?.name ?? '—'}
                       </span>
                     </FinanceTd>
                     <FinanceTd mono align="right">
@@ -408,7 +408,7 @@ export function ReturPage() {
                           setCreating(false)
                           openDok(row.id)
                         }}
-                        className="rounded-xl px-3 py-1.5 text-[13px] font-medium text-brand-800 transition hover:bg-brand-50"
+                        className="rounded-lg border border-line px-2.5 py-1 text-[13px] font-medium text-brand-800 transition hover:border-brand-300 hover:bg-brand-50"
                       >
                         {row.stage === 'draft' || row.stage === 'ditolak' ? 'Ubah' : 'Detail'}
                       </button>
@@ -446,7 +446,7 @@ export function ReturPage() {
             setCreating(false)
             openDok(predicted)
             if (andSubmit) pendingSubmitId.current = predicted
-            else setToast(`${predicted} disimpan sebagai draft`)
+            else setToast(`${predicted} disimpan sebagai draf`)
             return undefined
           }}
           onApprove={(id) => {
@@ -614,7 +614,7 @@ function ReturnDrawer({
       subtitle={
         row
           ? `${row.purchaseId}${row.lotId ? ` · ${row.lotId}` : ''}`
-          : 'Draft retur dari pembelian yang sudah diterima'
+          : 'Draf retur dari pembelian yang sudah diterima'
       }
       badge={
         row ? (
@@ -629,7 +629,7 @@ function ReturnDrawer({
               onClick={() => save(false)}
               className="h-11 w-full rounded-xl border border-line text-[14px] font-medium text-ink transition hover:bg-surface"
             >
-              Simpan draft
+              Simpan draf
             </button>
           ) : null}
           {canRecord && (row == null || row.stage === 'draft' || row.stage === 'ditolak') ? (
@@ -689,7 +689,7 @@ function ReturnDrawer({
             options={eligible.map((p) => ({
               value: p.id,
               label: p.id,
-              description: `${getSupplier(p.supplierId)?.name ?? ','} · sisa ${formatKg(
+              description: `${getSupplier(p.supplierId)?.name ?? '—'} · sisa ${formatKg(
                 Math.max(
                   0,
                   receivedKg(p) -
@@ -723,7 +723,7 @@ function ReturnDrawer({
           <label className="block">
             <span className="mb-1.5 block text-[13px] font-medium text-ink">
               Alasan
-              <span className="ml-0.5 text-brand-600">*</span>
+              <span className="ml-0.5 text-brand-800">*</span>
             </span>
             <textarea
               value={reason}

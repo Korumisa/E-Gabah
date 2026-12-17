@@ -63,6 +63,11 @@ export type AppSettings = {
     confirmDelete: boolean
     soundFeedback: boolean
   }
+  notif: {
+    overdueAlert: boolean
+    stockLow: boolean
+    weighConfirm: boolean
+  }
   security: {
     twoFactor: boolean
     sessionTimeout: '30' | '60' | '120' | 'never'
@@ -110,8 +115,8 @@ const DEFAULTS: AppSettings = {
     lowStockPct: 10,
     allowNegative: false,
     autoConfirmWeigh: false,
-    taraPerSack: 0.25,
-    varianceTolerance: 5,
+    taraPerSack: 1,
+    varianceTolerance: 3,
   },
   docs: {
     invoicePrefix: 'AR',
@@ -136,6 +141,11 @@ const DEFAULTS: AppSettings = {
     accent: 'green',
     confirmDelete: true,
     soundFeedback: false,
+  },
+  notif: {
+    overdueAlert: true,
+    stockLow: true,
+    weighConfirm: true,
   },
   security: {
     twoFactor: false,
@@ -166,6 +176,7 @@ export function readAppSettings(): AppSettings {
     const d = parsed.docs ?? {}
     const prefs = parsed.prefs ?? {}
     const sec = parsed.security ?? {}
+    const n = parsed.notif ?? {}
 
     return {
       profile: {
@@ -232,7 +243,9 @@ export function readAppSettings(): AppSettings {
           DEFAULTS.stock.taraPerSack,
         ),
         varianceTolerance: num(
-          s.varianceTolerance,
+          typeof s.varianceTolerance === 'string'
+            ? s.varianceTolerance.replace(',', '.')
+            : s.varianceTolerance,
           DEFAULTS.stock.varianceTolerance,
         ),
       },
@@ -269,6 +282,11 @@ export function readAppSettings(): AppSettings {
           prefs.soundFeedback ?? DEFAULTS.prefs.soundFeedback,
         ),
       },
+      notif: {
+        overdueAlert: Boolean(n.overdueAlert ?? DEFAULTS.notif.overdueAlert),
+        stockLow: Boolean(n.stockLow ?? DEFAULTS.notif.stockLow),
+        weighConfirm: Boolean(n.weighConfirm ?? DEFAULTS.notif.weighConfirm),
+      },
       security: {
         twoFactor: Boolean(sec.twoFactor ?? DEFAULTS.security.twoFactor),
         sessionTimeout:
@@ -284,6 +302,24 @@ export function readAppSettings(): AppSettings {
   } catch {
     return structuredClone(DEFAULTS)
   }
+}
+
+let prefsRaw: string | null | undefined
+let prefsCache = DEFAULTS.prefs
+
+/** Preferensi tampilan; di-cache karena dipanggil untuk tiap sel tabel. */
+export function readDisplayPrefs(): AppSettings['prefs'] {
+  let raw: string | null = null
+  try {
+    raw = localStorage.getItem(SETTINGS_KEY)
+  } catch {
+    return DEFAULTS.prefs
+  }
+  if (raw !== prefsRaw) {
+    prefsCache = readAppSettings().prefs
+    prefsRaw = raw
+  }
+  return prefsCache
 }
 
 export function notifySettingsChanged() {
@@ -306,6 +342,8 @@ export function getOrderPrefix(): string {
   return readAppSettings().docs.orderPrefix || 'SO'
 }
 
-export function getInvoicePrefix(): string {
-  return readAppSettings().docs.invoicePrefix || 'AR'
+/** Bukti bayar / surat jalan wajib dilampirkan? (Pengaturan › Keuangan) */
+export function isReceiptRequired(kind: 'pay' | 'ship'): boolean {
+  const { finance } = readAppSettings()
+  return kind === 'pay' ? finance.requireReceiptPay : finance.requireReceiptShip
 }

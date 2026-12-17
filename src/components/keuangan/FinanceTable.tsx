@@ -119,10 +119,10 @@ export function FinanceListCard({
         <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-line/70 pt-2.5">
           {facts.map((fact) => (
             <div key={fact.label} className="min-w-0">
-              <dt className="text-[10px] font-medium tracking-wide text-muted uppercase">
+              <dt className="text-[12px] font-medium text-muted">
                 {fact.label}
               </dt>
-              <dd className="mt-0.5 truncate text-[12.5px] text-ink">
+              <dd className="mt-0.5 text-[13px] break-words text-ink">
                 {fact.value}
               </dd>
             </div>
@@ -154,7 +154,7 @@ export function FinanceListEmpty({ message }: { message: string }) {
 export function FinanceThead({ children }: { children: ReactNode }) {
   return (
     <thead>
-      <tr className="border-b border-line/80 bg-surface/70 text-[11px] tracking-wide text-muted uppercase">
+      <tr className="border-b border-line/80 bg-surface/70 text-[12px] text-muted">
         {children}
       </tr>
     </thead>
@@ -211,18 +211,18 @@ export function FinanceSortTh<K extends string>({
         align === 'right' ? 'text-right' : 'text-left',
         className ?? '',
       ].join(' ')}
+      aria-sort={
+        active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'
+      }
     >
       <button
         type="button"
         onClick={() => onSort(sortKey)}
         className={[
-          'inline-flex items-center gap-1 transition hover:text-ink',
+          '-my-1.5 inline-flex min-h-7 items-center gap-1 rounded-md font-medium transition hover:text-ink',
           align === 'right' ? 'flex-row-reverse' : '',
           active ? 'text-ink' : 'text-muted',
         ].join(' ')}
-        aria-sort={
-          active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'
-        }
       >
         <span>{label}</span>
         <SortIcon active={active} dir={active ? sort.dir : null} />
@@ -314,7 +314,7 @@ export function FinanceTd({
 export function ActorCell({ name }: { name: string }) {
   return (
     <span className="inline-flex items-center gap-2">
-      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-100 text-[11px] font-semibold text-brand-800">
+      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-100 text-[12px] font-semibold text-brand-800">
         {name.charAt(0).toUpperCase()}
       </span>
       <span className="text-ink">{name}</span>

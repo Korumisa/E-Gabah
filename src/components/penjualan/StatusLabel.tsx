@@ -18,7 +18,7 @@ const PAYMENT_TONE: Record<PaymentStatus, { wrap: string; dot: string }> = {
 }
 
 const pill =
-  'inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-medium whitespace-nowrap'
+  'inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12px] font-medium whitespace-nowrap'
 
 export function StageLabel({ stage }: { stage: OrderStage }) {
   const tone = STAGE_TONE[stage]

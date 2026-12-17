@@ -100,7 +100,7 @@ export function DrawerSection({
 }) {
   return (
     <div className="mb-4 last:mb-0">
-      <p className="mb-2 text-[11px] font-medium tracking-[0.08em] text-muted uppercase">
+      <p className="mb-2 text-[12px] font-medium text-muted">
         {label}
       </p>
       {children}
@@ -118,7 +118,7 @@ export function DrawerFacts({
     <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
       {rows.map(([label, value]) => (
         <div key={label} className="rounded-xl border border-line/80 bg-surface/70 px-3 py-2.5">
-          <dt className="text-[11px] text-muted">{label}</dt>
+          <dt className="text-[12px] text-muted">{label}</dt>
           <dd className="num mt-1 truncate text-[13px] font-medium text-ink">{value}</dd>
         </div>
       ))}
@@ -151,7 +151,7 @@ export function DrawerHero({
       <p className={['num mt-1.5 text-[22px] leading-none font-semibold tracking-tight', color].join(' ')}>
         {amount}
       </p>
-      {hint ? <p className="num mt-2 text-[11px] text-muted">{hint}</p> : null}
+      {hint ? <p className="num mt-2 text-[12px] text-muted">{hint}</p> : null}
     </div>
   )
 }

@@ -1,3 +1,5 @@
+import { readDisplayPrefs, SETTINGS_EVENT } from '@/features/settings/app-settings'
+
 export type ThemeMode = 'light' | 'dark' | 'system'
 export type ThemeAccent = 'green' | 'blue' | 'teal'
 
@@ -47,11 +49,20 @@ export function applyTheme(prefs: ThemePrefs) {
 export function initTheme() {
   applyTheme(readThemePrefs())
 
+  const applyDensity = () => {
+    document.documentElement.dataset.density = readDisplayPrefs().density
+  }
+  applyDensity()
+  window.addEventListener(SETTINGS_EVENT, applyDensity)
+
   const mq = window.matchMedia('(prefers-color-scheme: dark)')
   const onChange = () => {
     const prefs = readThemePrefs()
     if (prefs.mode === 'system') applyTheme(prefs)
   }
   mq.addEventListener('change', onChange)
-  return () => mq.removeEventListener('change', onChange)
+  return () => {
+    mq.removeEventListener('change', onChange)
+    window.removeEventListener(SETTINGS_EVENT, applyDensity)
+  }
 }

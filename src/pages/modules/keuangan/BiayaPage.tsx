@@ -1,3 +1,4 @@
+import { formatDisplayDate } from '@/lib/display-date'
 import { useEffect, useMemo, useState } from 'react'
 import { FinanceFilterBar } from '@/components/keuangan/FinanceFilterBar'
 import {
@@ -240,12 +241,12 @@ export function BiayaPage() {
       `Bukti biaya ${row.reference}`,
       [
         { label: 'Nilai biaya', value: formatIdr(expenseDisplayAmount(row)) },
-        { label: 'Tanggal', value: row.date },
+        { label: 'Tanggal', value: formatDisplayDate(row.date) },
         { label: 'Kategori', value: row.category },
         { label: 'Keterangan', value: row.description },
         { label: 'Status', value: EXPENSE_STATUS_LABEL[row.status] },
         { label: 'Dicatat oleh', value: row.actor },
-        { label: 'Struk', value: row.receiptName ?? ',' },
+        { label: 'Struk', value: row.receiptName ?? '—' },
       ],
       { subtitle: row.description, module: 'Keuangan · Biaya' },
     )
@@ -331,7 +332,7 @@ export function BiayaPage() {
                     </>
                   }
                   facts={[
-                    { label: 'Tanggal', value: row.date },
+                    { label: 'Tanggal', value: formatDisplayDate(row.date) },
                     {
                       label: 'Jumlah',
                       value: formatIdr(expenseDisplayAmount(row)),
@@ -378,6 +379,7 @@ export function BiayaPage() {
             />
             <FinanceSortTh
               label="Jumlah"
+              align="right"
               sortKey="amount"
               sort={sort}
               onSort={handleSort}
@@ -415,7 +417,7 @@ export function BiayaPage() {
                     <StatusPill label={row.category} tone="neutral" />
                   </FinanceTd>
                   <FinanceTd mono muted>
-                    {row.date}
+                    {formatDisplayDate(row.date)}
                   </FinanceTd>
                   <FinanceTd>
                     <StatusPill
@@ -423,10 +425,10 @@ export function BiayaPage() {
                       tone={STATUS_TONE[row.status]}
                     />
                   </FinanceTd>
-                  <FinanceTd className="max-w-[220px] truncate">
+                  <FinanceTd className="max-w-[220px] truncate" title={row.description}>
                     {row.description}
                   </FinanceTd>
-                  <FinanceTd mono className="font-medium whitespace-nowrap">
+                  <FinanceTd mono align="right" className="font-medium whitespace-nowrap">
                     {formatIdr(expenseDisplayAmount(row))}
                   </FinanceTd>
                   <FinanceTd>
@@ -520,7 +522,7 @@ export function BiayaPage() {
               }
             />
             {parseIdrInput(form.amount) > 0 ? (
-              <p className="font-mono text-[11px] text-muted">
+              <p className="font-mono text-[12px] text-muted">
                 = {formatIdr(parseIdrInput(form.amount))}
               </p>
             ) : null}
@@ -590,7 +592,7 @@ function BiayaDetailDrawer({
       open
       onClose={onClose}
       title={row.reference}
-      subtitle={row.date}
+      subtitle={formatDisplayDate(row.date)}
       badge={
         <StatusPill
           label={EXPENSE_STATUS_LABEL[row.status]}
@@ -622,7 +624,7 @@ function BiayaDetailDrawer({
               onClick={onRestore}
               className="h-11 w-full rounded-xl border border-line text-[14px] font-medium text-ink transition hover:bg-surface"
             >
-              Kembalikan draft
+              Kembalikan ke draf
             </button>
           )}
           <button
@@ -654,7 +656,7 @@ function BiayaDetailDrawer({
         <DrawerFacts
           items={[
             ['Referensi', row.reference],
-            ['Tanggal', row.date],
+            ['Tanggal', formatDisplayDate(row.date)],
             ['Kategori', row.category],
             ['Status', EXPENSE_STATUS_LABEL[row.status]],
             ['Jumlah', formatIdr(displayTotal)],
@@ -677,7 +679,7 @@ function BiayaDetailDrawer({
       <DrawerSection label="Bukti">
         {row.receiptName ? (
           <div className="rounded-xl border border-brand-200 bg-brand-50/70 px-3 py-2.5">
-            <p className="text-[11px] text-muted">Lampiran struk</p>
+            <p className="text-[12px] text-muted">Lampiran struk</p>
             <p className="num mt-1 truncate text-[13px] font-medium text-brand-900">
               {row.receiptName}
             </p>

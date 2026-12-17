@@ -1,3 +1,5 @@
+import { daysPastDue } from '@/lib/display-date'
+import { formatRupiahShort as formatIdrShort } from '@/lib/format-number'
 import type { MetricCardData } from '@/features/dashboard/dashboard-data'
 import { todayIsoDate } from '@/features/keuangan/period-helpers'
 import type { PpnRate, PriceMode, TaxSnapshotFields } from '@/features/keuangan/tax-data'
@@ -70,15 +72,11 @@ export function expenseDisplayAmount(row: ExpenseRow): number {
   return row.totalWithTax ?? row.amount
 }
 
-/** Tax settings first, then app finance.ppnRate, then 11% exclusive. */
+/** Tarif dari Pengaturan › Keuangan, cara hitung dari pengaturan pajak. */
 export function resolveExpenseTaxDefaults(settings: {
-  defaultRate?: number
   defaultPriceMode?: string
 }): ExpensePostTax {
-  const stored = settings.defaultRate
-  const appRate = readAppSettings().finance.ppnRate
-  const raw = stored === 0 || stored === 11 ? stored : appRate
-  const ppnRate: PpnRate = raw === 0 ? 0 : 11
+  const ppnRate: PpnRate = readAppSettings().finance.ppnRate === 0 ? 0 : 11
   const priceMode: PriceMode =
     settings.defaultPriceMode === 'inclusive' ? 'inclusive' : 'exclusive'
   return { ppnRate, priceMode }
@@ -87,23 +85,9 @@ export function resolveExpenseTaxDefaults(settings: {
 /** @deprecated gunakan MetricCardData — dipertahankan agar import lama tidak pecah */
 export type FinanceStat = MetricCardData
 
-export function formatIdr(value: number): string {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(value)
-}
+export { formatRupiah as formatIdr } from '@/lib/format-number'
 
-export function formatIdrShort(value: number): string {
-  if (Math.abs(value) >= 1_000_000_000) {
-    return `Rp ${(value / 1_000_000_000).toFixed(1)} M`
-  }
-  if (Math.abs(value) >= 1_000_000) {
-    return `Rp ${(value / 1_000_000).toFixed(1)} jt`
-  }
-  return formatIdr(value)
-}
+export { formatIdrShort }
 
 export const CASH_ENTRIES: CashEntry[] = [
   {
@@ -477,13 +461,14 @@ export function parseIdrInput(raw: string): number {
   return Number(digits)
 }
 
+/** Status tagihan. "Terlambat" baru berlaku setelah masa toleransi di Pengaturan. */
 export function resolvePayableStatus(
   amount: number,
   paid: number,
   agingDays: number,
 ): PayableStatus {
   if (paid >= amount) return 'paid'
-  if (agingDays > 0 && paid < amount) return 'overdue'
+  if (agingDays > readAppSettings().finance.overdueGraceDays) return 'overdue'
   if (paid > 0) return 'partial'
   return 'open'
 }
@@ -494,6 +479,18 @@ export function resolveReceivableStatus(
   agingDays: number,
 ): ReceivableStatus {
   return resolvePayableStatus(amount, paid, agingDays)
+}
+
+/** Umur dan status selalu dihitung dari hari ini, bukan dari angka tersimpan. */
+export function withCurrentAging<
+  T extends PayableRow | ReceivableRow,
+>(row: T): T {
+  const agingDays = row.paid >= row.amount ? 0 : daysPastDue(row.dueDate)
+  return {
+    ...row,
+    agingDays,
+    status: resolvePayableStatus(row.amount, row.paid, agingDays),
+  }
 }
 
 function cashDayKey(raw: string): string {
@@ -570,36 +567,35 @@ export function buildUtangStats(rows: PayableRow[]): MetricCardData[] {
   const totalOpen = openRows.reduce((s, r) => s + (r.amount - r.paid), 0)
   const overdue = rows.filter((r) => r.status === 'overdue')
   const overdueSum = overdue.reduce((s, r) => s + (r.amount - r.paid), 0)
-  const dueSoon = openRows.filter((r) => r.agingDays === 0 && r.status !== 'paid')
-  const paidMonth = rows
-    .filter((r) => r.paid > 0)
-    .reduce((s, r) => s + r.paid, 0)
+  const dueSoon = openRows.filter((r) => r.status !== 'overdue')
+  const paidRows = rows.filter((r) => r.paid > 0)
+  const paidSum = paidRows.reduce((s, r) => s + r.paid, 0)
 
   return [
     {
       label: 'Total utang',
       value: formatIdrShort(totalOpen),
-      delta: totalOpen > 0 ? '+3,4%' : '0%',
-      positive: totalOpen === 0,
+      delta: `${openRows.length} tagihan terbuka`,
+      positive: true,
     },
     {
-      label: 'Belum jatuh tempo',
+      label: 'Belum terlambat',
       value: formatIdrShort(
         dueSoon.reduce((s, r) => s + (r.amount - r.paid), 0),
       ),
-      delta: `${dueSoon.length} dok`,
+      delta: `${dueSoon.length} tagihan`,
       positive: true,
     },
     {
       label: 'Terlambat',
       value: formatIdrShort(overdueSum),
-      delta: overdue.length > 0 ? `+${overdue.length}` : '0',
+      delta: overdue.length > 0 ? `${overdue.length} tagihan` : 'Tidak ada',
       positive: overdue.length === 0,
     },
     {
       label: 'Sudah dibayar',
-      value: formatIdrShort(paidMonth),
-      delta: '+9,1%',
+      value: formatIdrShort(paidSum),
+      delta: `${paidRows.length} tagihan`,
       positive: true,
     },
   ]
@@ -610,34 +606,35 @@ export function buildPiutangStats(rows: ReceivableRow[]): MetricCardData[] {
   const totalOpen = openRows.reduce((s, r) => s + (r.amount - r.paid), 0)
   const overdue = rows.filter((r) => r.status === 'overdue')
   const overdueSum = overdue.reduce((s, r) => s + (r.amount - r.paid), 0)
-  const dueSoon = openRows.filter((r) => r.agingDays === 0)
+  const dueSoon = openRows.filter((r) => r.status !== 'overdue')
+  const receivedRows = rows.filter((r) => r.paid > 0)
   const received = rows.reduce((s, r) => s + r.paid, 0)
 
   return [
     {
       label: 'Total piutang',
       value: formatIdrShort(totalOpen),
-      delta: '+2,8%',
+      delta: `${openRows.length} tagihan terbuka`,
       positive: true,
     },
     {
-      label: 'Belum jatuh tempo',
+      label: 'Belum terlambat',
       value: formatIdrShort(
         dueSoon.reduce((s, r) => s + (r.amount - r.paid), 0),
       ),
-      delta: `${dueSoon.length} inv`,
+      delta: `${dueSoon.length} tagihan`,
       positive: true,
     },
     {
       label: 'Terlambat',
       value: formatIdrShort(overdueSum),
-      delta: overdue.length > 0 ? `−${overdue.length}` : '0',
+      delta: overdue.length > 0 ? `${overdue.length} tagihan` : 'Tidak ada',
       positive: overdue.length === 0,
     },
     {
       label: 'Sudah diterima',
       value: formatIdrShort(received),
-      delta: '+11%',
+      delta: `${receivedRows.length} tagihan`,
       positive: true,
     },
   ]
@@ -667,31 +664,30 @@ export function buildBiayaStats(rows: ExpenseRow[]): MetricCardData[] {
   const postedPct = Math.round((posted / denom) * 100)
   const topSharePct =
     total > 0 ? Math.round((topSum / total) * 100) : 0
-  const draftPct = Math.round((drafts.length / Math.max(1, rows.length)) * 100)
 
   return [
     {
       label: 'Biaya aktif',
       value: formatIdrShort(total),
-      delta: '−8,4%',
+      delta: `${active.length} catatan`,
       positive: true,
     },
     {
       label: 'Sudah dibukukan',
       value: String(posted),
-      delta: `${postedPct}%`,
-      positive: postedPct >= 50,
+      delta: `${postedPct}% dari biaya aktif`,
+      positive: true,
     },
     {
       label: 'Kategori terbesar',
       value: topCat,
-      delta: `${topSharePct}%`,
+      delta: total > 0 ? `${topSharePct}% dari total` : 'Belum ada biaya',
       positive: true,
     },
     {
       label: 'Draf',
       value: String(drafts.length),
-      delta: drafts.length > 0 ? `${draftPct}%` : '0%',
+      delta: drafts.length > 0 ? 'Belum dibukukan' : 'Tidak ada',
       positive: drafts.length === 0,
     },
   ]

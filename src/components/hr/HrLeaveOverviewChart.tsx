@@ -13,13 +13,13 @@ const TYPES: LeaveType[] = ['cuti', 'izin', 'sakit', 'dinas']
 
 const STATUS_COLOR: Record<LeaveStatus, string> = {
   pending: '#f59e0b',
-  approved: '#216348',
+  approved: 'var(--color-brand-700)',
   rejected: '#dc2626',
   cancelled: '#94a3b8',
 }
 
 const TYPE_COLOR: Record<LeaveType, string> = {
-  cuti: '#216348',
+  cuti: 'var(--color-brand-700)',
   izin: '#0ea5e9',
   sakit: '#f59e0b',
   dinas: '#64748b',

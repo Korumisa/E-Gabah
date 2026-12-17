@@ -18,11 +18,11 @@ export function FinanceWorkflowSteps({ steps }: { steps: Step[] }) {
           <li
             key={step.id}
             className={[
-              'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium',
+              'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[12px] font-medium',
               tone,
             ].join(' ')}
           >
-            <span className="font-mono text-[10px] opacity-70">{i + 1}</span>
+            <span className="font-mono text-[12px] opacity-70">{i + 1}</span>
             {step.label}
           </li>
         )

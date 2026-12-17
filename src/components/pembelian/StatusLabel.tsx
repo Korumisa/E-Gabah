@@ -23,7 +23,7 @@ const PAYMENT_TONE: Record<PaymentStatus, { wrap: string; dot: string }> = {
 }
 
 const pill =
-  'inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-medium whitespace-nowrap'
+  'inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12px] font-medium whitespace-nowrap'
 
 export function StageLabel({ stage }: { stage: PurchaseStage }) {
   const tone = STAGE_TONE[stage]
@@ -47,7 +47,7 @@ export function PaymentLabel({ status }: { status: PaymentStatus }) {
 
 export function GrainLabel({ grain }: { grain: string }) {
   return (
-    <span className="inline-flex rounded-lg border border-line/80 bg-white px-2 py-1 font-mono text-[11px] text-ink">
+    <span className="inline-flex rounded-lg border border-line/80 bg-panel px-2 py-1 font-mono text-[12px] text-ink">
       {grain}
     </span>
   )

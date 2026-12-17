@@ -1,3 +1,4 @@
+import { isReceiptRequired } from '@/features/settings/app-settings'
 import {
   createContext,
   useCallback,
@@ -496,7 +497,7 @@ export function PembelianProvider({ children }: { children: ReactNode }) {
       if (!current) return 'Dokumen pembelian tidak ditemukan.'
       if (current.voidedAt) return 'Dokumen sudah dibatalkan.'
       if (current.stage !== 'draft') {
-        return 'Hanya draft yang dapat diajukan ke keuangan.'
+        return 'Hanya draf yang dapat diajukan ke keuangan.'
       }
       if (!hasProof(current.invoiceProof)) {
         return 'Lampirkan invoice pemasok sebelum mengajukan ke keuangan.'
@@ -647,7 +648,7 @@ export function PembelianProvider({ children }: { children: ReactNode }) {
         action: 'update',
         entity: 'purchase',
         entityId: id,
-        note: 'Kembali ke draft setelah ditolak',
+        note: 'Kembali ke draf setelah ditolak',
       })
       return undefined
     },
@@ -819,7 +820,11 @@ export function PembelianProvider({ children }: { children: ReactNode }) {
           error: 'Hanya keuangan atau admin yang dapat mencatat pembayaran.',
         }
       }
-      if (!hasProof(payment.transferProof) && !hasProof(payment.receiptName)) {
+      if (
+        isReceiptRequired('pay') &&
+        !hasProof(payment.transferProof) &&
+        !hasProof(payment.receiptName)
+      ) {
         return {
           ok: false,
           error: 'Lampirkan bukti transfer sebelum mencatat pembayaran.',
@@ -900,7 +905,7 @@ export function PembelianProvider({ children }: { children: ReactNode }) {
         const existing = returns.find((r) => r.id === input.id)
         if (!existing) return 'Dokumen retur tidak ditemukan.'
         if (existing.stage !== 'draft' && existing.stage !== 'ditolak') {
-          return 'Hanya retur draft atau ditolak yang dapat diubah.'
+          return 'Hanya retur draf atau ditolak yang dapat diubah.'
         }
         setReturns((list) =>
           list.map((r) =>
@@ -957,7 +962,7 @@ export function PembelianProvider({ children }: { children: ReactNode }) {
       const current = returns.find((r) => r.id === id)
       if (!current) return 'Dokumen retur tidak ditemukan.'
       if (current.stage !== 'draft') {
-        return 'Hanya draft yang dapat diajukan.'
+        return 'Hanya draf yang dapat diajukan.'
       }
       const purchase = items.find((p) => p.id === current.purchaseId)
       if (!purchase) return 'Dokumen pembelian tidak ditemukan.'

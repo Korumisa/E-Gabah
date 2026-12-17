@@ -1,3 +1,4 @@
+import { formatNumber } from '@/lib/format-number'
 import type { ActivityRow } from '@/features/dashboard/dashboard-data'
 import { formatDisplayDate } from '@/lib/display-date'
 import type { CashEntry } from '@/features/keuangan/keuangan-data'
@@ -97,7 +98,7 @@ export function buildOpsActivity(input: {
       date: formatWhen(b.date),
       type: 'Produksi',
       reference: b.id,
-      amount: `${b.inputQty.toLocaleString('id-ID')} ${b.inputUnit}`,
+      amount: `${formatNumber(b.inputQty)} ${b.inputUnit}`,
       status,
       actor: b.operator || 'Produksi',
     })

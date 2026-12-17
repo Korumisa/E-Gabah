@@ -1,3 +1,4 @@
+import { isReceiptRequired } from '@/features/settings/app-settings'
 import { useEffect, useMemo, useState } from 'react'
 import { FinanceFilterBar } from '@/components/keuangan/FinanceFilterBar'
 import { DetailFields, FinanceModal } from '@/components/keuangan/FinanceModal'
@@ -266,11 +267,11 @@ export function PengirimanView({
   function submitShip() {
     if (!work) return
     let ok = true
-    if (!shipReceipt) {
+    if (!shipReceipt && isReceiptRequired('ship')) {
       setShipReceiptError('Lampirkan surat jalan / bukti pengiriman')
       ok = false
     }
-    if (settlement === 'lunas' && !payReceipt) {
+    if (settlement === 'lunas' && !payReceipt && isReceiptRequired('pay')) {
       setPayReceiptError('Lampirkan nota / bukti pembayaran')
       ok = false
     }
@@ -289,7 +290,7 @@ export function PengirimanView({
       vehicle: vehicle.trim() || undefined,
       driver: driver.trim() || undefined,
       note: note.trim() || undefined,
-      receiptName: shipReceipt!.name,
+      receiptName: shipReceipt?.name,
       settlement,
       payMethod: settlement === 'lunas' ? payMethod : undefined,
       payReceiptName:
@@ -307,7 +308,7 @@ export function PengirimanView({
     } else {
       setToast(
         settlement === 'lunas'
-          ? `${work.id} dikirim · lunas · nota ${receiptPersistRef(payReceipt)}`
+          ? `${work.id} dikirim · lunas${payReceipt ? ` · nota ${payReceipt.name}` : ''}`
           : `${work.id} dikirim · kredit / tempo`,
       )
     }
@@ -429,7 +430,7 @@ export function PengirimanView({
               sort={sort}
               onSort={handleSort}
             />
-            <FinanceTh align="center" className="w-28">
+            <FinanceTh className="w-28">
               Aksi
             </FinanceTh>
           </FinanceThead>
@@ -449,7 +450,7 @@ export function PengirimanView({
                     <FinanceTd mono className="font-medium">
                       {o.id}
                       {o.delivery?.settlement ? (
-                        <span className="mt-0.5 block font-sans text-[11px] font-normal text-muted">
+                        <span className="mt-0.5 block font-sans text-[12px] font-normal text-muted">
                           {o.delivery.settlement === 'lunas' ? 'Lunas' : 'Kredit'}
                         </span>
                       ) : null}
@@ -457,7 +458,7 @@ export function PengirimanView({
                     <FinanceTd className="font-medium">{customer?.name}</FinanceTd>
                     <FinanceTd>
                       {o.productName}
-                      <span className="num mt-0.5 block text-[11px] text-muted">
+                      <span className="num mt-0.5 block text-[12px] text-muted">
                         {formatQty(o.qty, o.unit)}
                       </span>
                     </FinanceTd>
@@ -473,8 +474,8 @@ export function PengirimanView({
                         tone={o.stage === 'dikirim' ? 'good' : 'neutral'}
                       />
                     </FinanceTd>
-                    <FinanceTd align="center">
-                      <div className="inline-flex items-center justify-center gap-0.5">
+                    <FinanceTd>
+                      <div className="-ml-2 flex items-center gap-1 whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => setDetail(o)}
@@ -488,7 +489,7 @@ export function PengirimanView({
                           <button
                             type="button"
                             onClick={() => openWork(o)}
-                            className="rounded-xl px-3 py-1.5 text-[13px] font-medium text-brand-800 transition hover:bg-brand-50"
+                            className="rounded-lg border border-line px-2.5 py-1 text-[13px] font-medium text-brand-800 transition hover:border-brand-300 hover:bg-brand-50"
                           >
                             Kirim
                           </button>
@@ -496,7 +497,7 @@ export function PengirimanView({
                           <button
                             type="button"
                             onClick={() => onGoTo('tagihan', o.id)}
-                            className="rounded-xl px-3 py-1.5 text-[13px] font-medium text-brand-800 transition hover:bg-brand-50"
+                            className="rounded-lg border border-line px-2.5 py-1 text-[13px] font-medium text-brand-800 transition hover:border-brand-300 hover:bg-brand-50"
                           >
                             Tagihan
                           </button>
@@ -558,7 +559,7 @@ export function PengirimanView({
               fields={[
                 {
                   label: 'Pelanggan',
-                  value: getCustomer(work.customerId)?.name ?? ',',
+                  value: getCustomer(work.customerId)?.name ?? '—',
                 },
                 { label: 'Produk', value: `${work.productName} · ${work.sku}` },
                 { label: 'Jumlah', value: formatQty(work.qty, work.unit) },
@@ -695,7 +696,7 @@ function printShipment(o: SaleOrder) {
     `Bukti pengiriman ${o.id}`,
     [
       { label: 'Nilai order', value: formatRupiah(s.total) },
-      { label: 'Pelanggan', value: customer?.name ?? ',' },
+      { label: 'Pelanggan', value: customer?.name ?? '—' },
       { label: 'No. order', value: o.id },
       { label: 'Tanggal order', value: formatDate(o.date) },
       { label: 'Status', value: STAGE_LABEL[o.stage] },
@@ -726,7 +727,7 @@ function ShipDetailDrawer({
       open
       onClose={onClose}
       title={o.id}
-      subtitle={`${customer?.name ?? ','} · ${formatDate(o.date, {
+      subtitle={`${customer?.name ?? '—'} · ${formatDate(o.date, {
         weekday: 'long',
         day: 'numeric',
         month: 'long',

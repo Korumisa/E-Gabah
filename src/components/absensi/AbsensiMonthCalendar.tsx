@@ -100,7 +100,7 @@ export function AbsensiMonthCalendar({
         {WEEKDAYS.map((w) => (
           <div
             key={w}
-            className="py-1 text-center text-[11px] font-medium text-muted"
+            className="py-1 text-center text-[12px] font-medium text-muted"
           >
             {w}
           </div>
@@ -152,7 +152,7 @@ export function AbsensiMonthCalendar({
         })}
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-3 border-t border-line pt-3 text-[11px] text-muted">
+      <div className="mt-4 flex flex-wrap gap-3 border-t border-line pt-3 text-[12px] text-muted">
         {(Object.keys(STATUS_DOT) as AttendanceStatus[]).map((s) => (
           <span key={s} className="inline-flex items-center gap-1.5">
             <span className={`size-1.5 rounded-full ${STATUS_DOT[s]}`} />

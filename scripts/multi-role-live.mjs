@@ -167,7 +167,7 @@ const hr = await loginTab('hr@egabah.local')
   await produksi.getByRole('button', { name: '+ Batch' }).first().click()
   await produksi.getByLabel(/Qty input/).fill('1234')
   await produksi.getByLabel(/^Qty$/).first().fill('800') // rencana output beras
-  await produksi.getByRole('button', { name: 'Simpan draft' }).click()
+  await produksi.getByRole('button', { name: 'Simpan draf' }).click()
   await produksi.waitForTimeout(800)
   const bat = await newId(produksi, /BAT-\d{6}-\d{3}/, before)
   check('produksi: admin melihat batch baru tanpa reload', !!bat && (await seesLive(admin, (t) => t.includes(bat))), bat)

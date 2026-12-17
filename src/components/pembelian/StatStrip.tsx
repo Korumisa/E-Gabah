@@ -30,7 +30,7 @@ export function StatStrip({ items }: { items: StatItem[] }) {
             {item.value}
           </p>
           {item.hint ? (
-            <p className="mt-1.5 truncate font-mono text-[11px] text-muted">{item.hint}</p>
+            <p className="mt-1.5 truncate text-[12px] text-muted first-letter:uppercase">{item.hint}</p>
           ) : null}
         </article>
       ))}

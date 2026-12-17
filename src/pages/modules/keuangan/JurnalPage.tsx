@@ -305,7 +305,7 @@ function JournalLineEditor({
             ))}
           </tbody>
           <tfoot>
-            <tr className="bg-surface/40 font-mono text-[11px]">
+            <tr className="bg-surface/40 font-mono text-[12px]">
               <td className="px-2 py-2 text-right text-muted">Total</td>
               <td className="px-2 py-2">{formatIdr(totals.debit)}</td>
               <td className="px-2 py-2">{formatIdr(totals.credit)}</td>
@@ -520,7 +520,7 @@ export function JurnalPage() {
             setSearch(v)
             setPage(1)
           }}
-          searchPlaceholder="Cari ID, memo, sourceKey…"
+          searchPlaceholder="Cari ID, keterangan, kode sumber…"
           filter={sourceFilter}
           filterOptions={SOURCE_FILTERS}
           onFilterChange={(v) => {
@@ -568,7 +568,7 @@ export function JurnalPage() {
                     }
                     facts={[
                       { label: 'Memo', value: row.memo },
-                      { label: 'Source key', value: row.sourceKey ?? '—' },
+                      { label: 'Kode sumber', value: row.sourceKey ?? '—' },
                     ]}
                     onClick={() => setDetail(row)}
                   />
@@ -597,7 +597,7 @@ export function JurnalPage() {
               sort={sort}
               onSort={handleSort}
             />
-            <FinanceTh>Source key</FinanceTh>
+            <FinanceTh>Kode sumber</FinanceTh>
             <FinanceSortTh
               label="Sumber"
               sortKey="sourceType"
@@ -630,7 +630,7 @@ export function JurnalPage() {
                       {row.memo}
                     </FinanceTd>
                     <FinanceTd mono muted className="max-w-[140px] truncate">
-                      {row.sourceKey ?? ','}
+                      {row.sourceKey ?? '—'}
                     </FinanceTd>
                     <FinanceTd>
                       <StatusPill
@@ -698,7 +698,7 @@ export function JurnalPage() {
             ))}
           >
             <FinanceThead>
-              <FinanceTh>Source key</FinanceTh>
+              <FinanceTh>Kode sumber</FinanceTh>
               <FinanceTh>Memo</FinanceTh>
               <FinanceTh>Error</FinanceTh>
               <FinanceTh align="center" className="w-24">
@@ -763,9 +763,9 @@ export function JurnalPage() {
                 <dd className="text-right text-ink">{detail.memo}</dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-muted">Source key</dt>
+                <dt className="text-muted">Kode sumber</dt>
                 <dd className="font-mono text-right text-[12px]">
-                  {detail.sourceKey ?? ','}
+                  {detail.sourceKey ?? '—'}
                 </dd>
               </div>
               <div className="flex justify-between gap-2">
@@ -802,17 +802,17 @@ export function JurnalPage() {
                     <tr key={`${line.accountId}-${i}`} className="border-b border-line/60">
                       <td className="px-2 py-2">{accountLabel(accounts, line.accountId)}</td>
                       <td className="px-2 py-2 text-right font-mono">
-                        {line.debit > 0 ? formatIdr(line.debit) : ','}
+                        {line.debit > 0 ? formatIdr(line.debit) : '—'}
                       </td>
                       <td className="px-2 py-2 text-right font-mono">
-                        {line.credit > 0 ? formatIdr(line.credit) : ','}
+                        {line.credit > 0 ? formatIdr(line.credit) : '—'}
                       </td>
                     </tr>
                   ))}
                 </tbody>
                 {lineTotals ? (
                   <tfoot>
-                    <tr className="bg-surface/40 font-mono text-[11px]">
+                    <tr className="bg-surface/40 font-mono text-[12px]">
                       <td className="px-2 py-2 text-right text-muted">Total</td>
                       <td className="px-2 py-2 text-right">
                         {formatIdr(lineTotals.debit)}

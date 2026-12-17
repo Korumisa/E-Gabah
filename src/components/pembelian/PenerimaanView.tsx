@@ -1,3 +1,4 @@
+import { readAppSettings } from '@/features/settings/app-settings'
 import { useEffect, useMemo, useState } from 'react'
 import { FinanceFilterBar } from '@/components/keuangan/FinanceFilterBar'
 import { DetailFields, FinanceModal } from '@/components/keuangan/FinanceModal'
@@ -48,8 +49,6 @@ import type { MetricCardData } from '@/features/dashboard/dashboard-data'
 import {
   GRAIN_STANDARD,
   STAGE_LABEL,
-  TARA_PER_SACK,
-  VARIANCE_TOLERANCE,
   calcWeighing,
   effectiveUnitPrice,
   formatDate,
@@ -387,7 +386,7 @@ export function PenerimaanView({
               onSort={handleSort}
             />
             <FinanceTh>QC</FinanceTh>
-            <FinanceTh align="center" className="w-32">
+            <FinanceTh className="w-32">
               Aksi
             </FinanceTh>
           </FinanceThead>
@@ -408,7 +407,7 @@ export function PenerimaanView({
                     </FinanceTd>
                     <FinanceTd mono className="font-medium">
                       {p.id}
-                      <span className="mt-0.5 block font-sans text-[11px] font-normal text-muted">
+                      <span className="mt-0.5 block font-sans text-[12px] font-normal text-muted">
                         {p.sacks} karung
                       </span>
                     </FinanceTd>
@@ -441,8 +440,8 @@ export function PenerimaanView({
                         <span className="text-[12px] text-muted">—</span>
                       )}
                     </FinanceTd>
-                    <FinanceTd align="center">
-                      <div className="inline-flex items-center justify-center gap-0.5">
+                    <FinanceTd>
+                      <div className="-ml-2 flex items-center gap-1 whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => setDetail(p)}
@@ -456,7 +455,7 @@ export function PenerimaanView({
                           <button
                             type="button"
                             onClick={() => onGoTo('pembayaran', p.id)}
-                            className="rounded-xl px-3 py-1.5 text-[13px] font-medium text-brand-800 transition hover:bg-brand-50"
+                            className="rounded-lg border border-line px-2.5 py-1 text-[13px] font-medium text-brand-800 transition hover:border-brand-300 hover:bg-brand-50"
                           >
                             Bayar
                           </button>
@@ -464,7 +463,7 @@ export function PenerimaanView({
                           <button
                             type="button"
                             onClick={() => openWork(p)}
-                            className="rounded-xl px-3 py-1.5 text-[13px] font-medium text-brand-800 transition hover:bg-brand-50"
+                            className="rounded-lg border border-line px-2.5 py-1 text-[13px] font-medium text-brand-800 transition hover:border-brand-300 hover:bg-brand-50"
                           >
                             {isPurchaseAwaitingWeigh(p.stage) ? 'Timbang' : 'Konfirmasi'}
                           </button>
@@ -472,7 +471,7 @@ export function PenerimaanView({
                           <button
                             type="button"
                             onClick={() => setDetail(p)}
-                            className="rounded-xl px-3 py-1.5 text-[13px] font-medium text-brand-800 transition hover:bg-brand-50"
+                            className="rounded-lg border border-line px-2.5 py-1 text-[13px] font-medium text-brand-800 transition hover:border-brand-300 hover:bg-brand-50"
                           >
                             Selesai
                           </button>
@@ -570,7 +569,7 @@ function printReceive(p: Purchase) {
           isPurchaseReceivedForAp(p.stage) ? s.total : s.estimatedValue,
         ),
       },
-      { label: 'Pemasok', value: supplier?.name ?? ',' },
+      { label: 'Pemasok', value: supplier?.name ?? '—' },
       { label: 'No. dokumen', value: p.id },
       { label: 'Tanggal', value: formatDate(p.date) },
       { label: 'Status', value: STAGE_LABEL[p.stage] },
@@ -609,7 +608,7 @@ function ReceiveDetailDrawer({
       open
       onClose={onClose}
       title={p.id}
-      subtitle={`${supplier?.name ?? ','} · ${formatDate(p.date, {
+      subtitle={`${supplier?.name ?? '—'} · ${formatDate(p.date, {
         weekday: 'long',
         day: 'numeric',
         month: 'long',
@@ -659,7 +658,7 @@ function ReceiveDetailDrawer({
             </button>
           ) : null}
           {p.lotId ? (
-            <p className="text-center text-[11px] text-muted">Lot: {p.lotId}</p>
+            <p className="text-center text-[12px] text-muted">Lot: {p.lotId}</p>
           ) : null}
         </>
       }
@@ -756,13 +755,14 @@ function WeighingModal({
     tax: PurchaseReceiveTax
   } | null>(null)
   const taxDefaults = resolvePurchaseTaxDefaults(settings)
+  const [weighSettings] = useState(() => readAppSettings().stock)
   const [ppnRate, setPpnRate] = useState<PpnRate>(taxDefaults.ppnRate)
   const [priceMode, setPriceMode] = useState<PriceMode>(taxDefaults.priceMode)
   const [supplierFakturNo, setSupplierFakturNo] = useState('')
 
   const [form, setForm] = useState<FormState>(() => ({
     bruto: p.weighing ? String(p.weighing.bruto) : '',
-    tara: String(p.weighing?.tara ?? p.sacks * TARA_PER_SACK),
+    tara: String(p.weighing?.tara ?? Math.round(p.sacks * weighSettings.taraPerSack * 100) / 100),
     moisture: p.weighing ? String(p.weighing.moisture).replace('.', ',') : '',
     impurity: p.weighing ? String(p.weighing.impurity).replace('.', ',') : '',
   }))
@@ -787,7 +787,7 @@ function WeighingModal({
   const hasBruto = input.bruto > 0
   const variance = hasBruto ? calc.weighed - p.estimatedKg : 0
   const variancePct = p.estimatedKg > 0 ? (variance / p.estimatedKg) * 100 : 0
-  const varianceWarn = hasBruto && Math.abs(variancePct) > VARIANCE_TOLERANCE
+  const varianceWarn = hasBruto && Math.abs(variancePct) > weighSettings.varianceTolerance
 
   function set(key: keyof FormState, value: string) {
     setForm((f) => ({ ...f, [key]: value }))
@@ -920,7 +920,7 @@ function WeighingModal({
       <div className="space-y-4">
         <DetailFields
           fields={[
-            { label: 'Pemasok', value: supplier?.name ?? ',' },
+            { label: 'Pemasok', value: supplier?.name ?? '—' },
             {
               label: 'Gabah',
               value: `${p.grain} · ${std.label} · ${p.sacks} karung`,
@@ -935,7 +935,7 @@ function WeighingModal({
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface/70 px-3.5 py-2.5">
             <div>
               <p className="text-[12px] font-medium text-ink">QC lot</p>
-              <p className="mt-0.5 text-[11px] text-muted">
+              <p className="mt-0.5 text-[12px] text-muted">
                 Konfirmasi butuh QC lulus atau override admin.
               </p>
             </div>
@@ -1016,13 +1016,13 @@ function WeighingModal({
           {hasBruto ? (
             <p
               className={[
-                'mt-2 rounded-lg px-2.5 py-1.5 font-mono text-[11px]',
+                'mt-2 rounded-lg px-2.5 py-1.5 font-mono text-[12px]',
                 varianceWarn ? 'bg-amber-100 text-amber-800' : 'bg-brand-100 text-brand-800',
               ].join(' ')}
             >
               Selisih vs taksiran: {variance >= 0 ? '+' : '−'}
               {formatKg(Math.abs(variance))} ({formatPercent(Math.abs(variancePct))})
-              {varianceWarn ? ` · di atas toleransi ${VARIANCE_TOLERANCE}%` : ' · wajar'}
+              {varianceWarn ? ` · di atas toleransi ${weighSettings.varianceTolerance}%` : ' · wajar'}
             </p>
           ) : null}
         </div>

@@ -1,3 +1,4 @@
+import { formatNumber, formatPercent } from '@/lib/format-number'
 import { LOCATIONS } from '@/features/persediaan/persediaan-data'
 import type { MetricCardData } from '@/features/dashboard/dashboard-data'
 import { formatDisplayDate } from '@/lib/display-date'
@@ -131,9 +132,7 @@ export function formatDate(iso: string): string {
 }
 
 export function formatQty(value: number, unit = 'kg'): string {
-  return `${new Intl.NumberFormat('id-ID', {
-    maximumFractionDigits: 1,
-  }).format(value)} ${unit}`
+  return `${formatNumber(value, 1)} ${unit}`
 }
 
 export function sumOutputs(batch: ProductionBatch): number {
@@ -288,7 +287,7 @@ export function buildBatchStats(batches: ProductionBatch[]): MetricCardData[] {
     },
     {
       label: 'Rata-rata rendemen',
-      value: `${avgRend.toFixed(1)}%`,
+      value: formatPercent(avgRend),
       delta: 'dari batch selesai',
       positive: avgRend >= 60,
     },

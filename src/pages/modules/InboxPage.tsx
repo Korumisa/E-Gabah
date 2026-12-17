@@ -214,14 +214,14 @@ export function InboxPage() {
                           {item.title}
                         </p>
                         <StatusPill label={item.statusLabel} tone="warn" />
-                        <span className="text-[11px] text-muted">
+                        <span className="text-[12px] text-muted">
                           {KIND_LABEL[item.kind]}
                         </span>
                       </div>
                       <p className="mt-0.5 truncate text-[12px] text-muted">
                         {item.subtitle}
                       </p>
-                      <p className="mt-1 text-[11px] text-muted">
+                      <p className="mt-1 text-[12px] text-muted">
                         {formatWhen(item.createdAt)}
                         <span className="ml-2 text-brand-800">
                           {expanded ? 'Sembunyikan detail' : 'Lihat detail'}
@@ -266,7 +266,7 @@ export function InboxPage() {
                   >
                     <div>
                       <div className="mt-3 rounded-xl border border-line bg-surface px-3.5 py-3">
-                        <p className="text-[11px] font-semibold tracking-wide text-muted uppercase">
+                        <p className="text-[12px] font-semibold text-muted">
                           Detail pengajuan
                         </p>
                         <ul className="mt-2 space-y-1.5">

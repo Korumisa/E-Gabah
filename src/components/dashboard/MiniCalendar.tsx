@@ -227,7 +227,7 @@ export function MiniCalendar({ events }: { events: CalendarEvent[] }) {
               <p className="text-[12px] font-semibold capitalize text-ink">
                 {formatSelected(selected)}
               </p>
-              <span className="font-mono text-[10px] text-muted">
+              <span className="font-mono text-[12px] text-muted">
                 {selectedEvents.length} agenda
               </span>
             </div>
@@ -249,14 +249,14 @@ export function MiniCalendar({ events }: { events: CalendarEvent[] }) {
                           </p>
                           <span
                             className={[
-                              'shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-medium',
+                              'shrink-0 rounded-md px-1.5 py-0.5 text-[12px] font-medium',
                               style.badge,
                             ].join(' ')}
                           >
                             {style.label}
                           </span>
                         </div>
-                        <p className="mt-1 font-mono text-[10px] text-muted">
+                        <p className="mt-1 font-mono text-[12px] text-muted">
                           {event.meta}
                         </p>
                       </div>
@@ -294,7 +294,7 @@ export function MiniCalendar({ events }: { events: CalendarEvent[] }) {
               setCursor(startOfMonth(today))
               openForDate(today)
             }}
-            className="rounded-lg border border-line px-2 py-1 font-mono text-[10px] text-muted transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-900"
+            className="rounded-lg border border-line px-2 py-1 font-mono text-[12px] text-muted transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-900"
           >
             Hari ini
           </button>
@@ -316,7 +316,7 @@ export function MiniCalendar({ events }: { events: CalendarEvent[] }) {
         {WEEKDAYS.map((d) => (
           <span
             key={d}
-            className="py-1 font-mono text-[10px] font-medium tracking-wide text-muted uppercase"
+            className="py-1 font-mono text-[12px] font-medium text-muted"
           >
             {d}
           </span>

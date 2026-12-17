@@ -51,11 +51,11 @@ export function OpsInsight({
 
   const body = (
     <>
-      <p className="text-[11px] font-medium tracking-wide text-muted uppercase">{label}</p>
+      <p className="text-[12px] font-medium text-muted">{label}</p>
       <p className={['num mt-1.5 text-[22px] leading-none font-semibold tracking-tight', valueTone].join(' ')}>
         {value}
       </p>
-      {hint ? <p className="mt-1.5 truncate text-[11px] text-muted">{hint}</p> : null}
+      {hint ? <p className="mt-1.5 truncate text-[12px] text-muted">{hint}</p> : null}
     </>
   )
 
@@ -323,7 +323,7 @@ export function OpsFactGrid({
     <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
       {rows.map(([label, value]) => (
         <div key={label} className="rounded-xl bg-surface/80 px-3 py-2.5">
-          <dt className="text-[11px] text-muted">{label}</dt>
+          <dt className="text-[12px] text-muted">{label}</dt>
           <dd className="num mt-1 truncate text-[13px] font-medium text-ink">{value}</dd>
         </div>
       ))}
@@ -442,7 +442,7 @@ export function OpsSheet({
 
 export function OpsSectionLabel({ children }: { children: ReactNode }) {
   return (
-    <p className="mb-2 text-[11px] font-medium tracking-[0.08em] text-muted uppercase">
+    <p className="mb-2 text-[12px] font-medium text-muted">
       {children}
     </p>
   )
@@ -476,7 +476,7 @@ export function OpsQueueTabs<T extends string>({
             {opt.label}
             <span
               className={[
-                'num rounded-md px-1.5 text-[11px]',
+                'num rounded-md px-1.5 text-[12px]',
                 active ? 'bg-white/15 text-white' : 'bg-surface text-muted',
               ].join(' ')}
             >

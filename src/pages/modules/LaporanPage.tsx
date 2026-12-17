@@ -1,3 +1,4 @@
+import { formatDecimal, formatPercent } from '@/lib/format-number'
 import { useMemo, useState } from 'react'
 import { FinanceStatGrid } from '@/components/keuangan/FinanceStatGrid'
 import { FinanceToast } from '@/components/keuangan/FinanceToast'
@@ -79,11 +80,7 @@ function sortedPostableAccounts(accounts: Account[]): Account[] {
 }
 
 function idr(n: number) {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(n)
+  return formatRupiah(n)
 }
 
 export function LaporanPage() {
@@ -345,7 +342,7 @@ export function LaporanPage() {
         {tab === 'ringkas' ? (
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-line/80 bg-surface/60 px-4 py-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+              <p className="text-[12px] font-semibold text-muted">
                 AR / AP
               </p>
               <p className="mt-2 text-[14px] text-ink">
@@ -356,7 +353,7 @@ export function LaporanPage() {
               </p>
             </div>
             <div className="rounded-xl border border-line/80 bg-surface/60 px-4 py-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+              <p className="text-[12px] font-semibold text-muted">
                 Operasional
               </p>
               <p className="mt-2 text-[14px] text-ink">
@@ -490,13 +487,13 @@ export function LaporanPage() {
                       subtitle={b.stage}
                       badges={
                         <StatusPill
-                          label={`${d >= 0 ? '+' : ''}${d.toFixed(1)}`}
+                          label={`${d >= 0 ? '+' : ''}${formatDecimal(d)}`}
                           tone={d >= 0 ? 'good' : 'warn'}
                         />
                       }
                       facts={[
-                        { label: 'Target', value: `${b.targetRendemen.toFixed(1)}%` },
-                        { label: 'Aktual', value: `${act.toFixed(1)}%` },
+                        { label: 'Target', value: formatPercent(b.targetRendemen) },
+                        { label: 'Aktual', value: formatPercent(act) },
                       ]}
                     />
                   )
@@ -506,7 +503,7 @@ export function LaporanPage() {
                   <FinanceTh>Batch</FinanceTh>
                   <FinanceTh>Target</FinanceTh>
                   <FinanceTh>Aktual</FinanceTh>
-                  <FinanceTh>Δ</FinanceTh>
+                  <FinanceTh>Selisih</FinanceTh>
                   <FinanceTh>Status</FinanceTh>
                 </FinanceThead>
                 <tbody>
@@ -516,11 +513,11 @@ export function LaporanPage() {
                     return (
                       <FinanceTr key={b.id}>
                         <FinanceTd mono>{b.id}</FinanceTd>
-                        <FinanceTd mono>{b.targetRendemen.toFixed(1)}%</FinanceTd>
-                        <FinanceTd mono>{act.toFixed(1)}%</FinanceTd>
+                        <FinanceTd mono>{formatPercent(b.targetRendemen)}</FinanceTd>
+                        <FinanceTd mono>{formatPercent(act)}</FinanceTd>
                         <FinanceTd>
                           <StatusPill
-                            label={`${d >= 0 ? '+' : ''}${d.toFixed(1)}`}
+                            label={`${d >= 0 ? '+' : ''}${formatDecimal(d)}`}
                             tone={d >= 0 ? 'good' : 'warn'}
                           />
                         </FinanceTd>
@@ -562,10 +559,10 @@ export function LaporanPage() {
                             },
                             {
                               label: 'Rendemen',
-                              value: act != null ? `${act.toFixed(1)}%` : '—',
+                              value: act != null ? formatPercent(act) : '—',
                             },
                             {
-                              label: 'Cost/kg',
+                              label: 'Biaya/kg',
                               value:
                                 row.costPerKgBeras > 0
                                   ? formatRupiah(row.costPerKgBeras)
@@ -596,7 +593,7 @@ export function LaporanPage() {
                   <FinanceTh>Batch</FinanceTh>
                   <FinanceTh>PO / pemasok</FinanceTh>
                   <FinanceTh>Rendemen</FinanceTh>
-                  <FinanceTh>Cost/kg</FinanceTh>
+                  <FinanceTh>Biaya/kg</FinanceTh>
                   <FinanceTh>Nilai gabah</FinanceTh>
                   <FinanceTh>Alokasi ops</FinanceTh>
                   <FinanceTh>Metode</FinanceTh>
@@ -620,21 +617,21 @@ export function LaporanPage() {
                             {purchase ? (
                               <>
                                 <p className="font-medium text-ink">{purchase.id}</p>
-                                <p className="text-[11px] text-muted">
-                                  {getSupplier(purchase.supplierId)?.name ?? ','}
+                                <p className="text-[12px] text-muted">
+                                  {getSupplier(purchase.supplierId)?.name ?? '—'}
                                 </p>
                               </>
                             ) : (
-                              ','
+                              '—'
                             )}
                           </FinanceTd>
                           <FinanceTd mono>
-                            {act != null ? `${act.toFixed(1)}%` : ','}
+                            {act != null ? formatPercent(act) : '—'}
                           </FinanceTd>
                           <FinanceTd mono>
                             {row.costPerKgBeras > 0
                               ? formatRupiah(row.costPerKgBeras)
-                              : ','}
+                              : '—'}
                           </FinanceTd>
                           <FinanceTd mono>{formatRupiah(row.grainValue)}</FinanceTd>
                           <FinanceTd mono>{formatRupiah(row.allocatedOps)}</FinanceTd>
@@ -690,8 +687,8 @@ export function LaporanPage() {
                       <FinanceTr key={acc.id}>
                         <FinanceTd mono>{acc.code}</FinanceTd>
                         <FinanceTd>{acc.name}</FinanceTd>
-                        <FinanceTd mono>{debit > 0 ? idr(debit) : ','}</FinanceTd>
-                        <FinanceTd mono>{credit > 0 ? idr(credit) : ','}</FinanceTd>
+                        <FinanceTd mono>{debit > 0 ? idr(debit) : '—'}</FinanceTd>
+                        <FinanceTd mono>{credit > 0 ? idr(credit) : '—'}</FinanceTd>
                       </FinanceTr>
                     ))}
                     <FinanceTr>
@@ -855,7 +852,7 @@ export function LaporanPage() {
                         <FinanceTr key={acc.id}>
                           <FinanceTd>
                             <span className="font-medium">{acc.name}</span>
-                            <span className="ml-1 text-[11px] text-muted">{acc.code}</span>
+                            <span className="ml-1 text-[12px] text-muted">{acc.code}</span>
                           </FinanceTd>
                           <FinanceTd mono>{idr(amount)}</FinanceTd>
                         </FinanceTr>
@@ -903,7 +900,7 @@ export function LaporanPage() {
                           <FinanceTr key={acc.id}>
                             <FinanceTd>
                               <span className="font-medium">{acc.name}</span>
-                              <span className="ml-1 text-[11px] text-muted">{acc.code}</span>
+                              <span className="ml-1 text-[12px] text-muted">{acc.code}</span>
                             </FinanceTd>
                             <FinanceTd mono>{idr(amount)}</FinanceTd>
                           </FinanceTr>
@@ -955,7 +952,7 @@ export function LaporanPage() {
                         <FinanceTr key={acc.id}>
                           <FinanceTd>
                             <span className="font-medium">{acc.name}</span>
-                            <span className="ml-1 text-[11px] text-muted">{acc.code}</span>
+                            <span className="ml-1 text-[12px] text-muted">{acc.code}</span>
                           </FinanceTd>
                           <FinanceTd mono>{idr(amount)}</FinanceTd>
                         </FinanceTr>
